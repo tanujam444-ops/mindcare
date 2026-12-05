@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Mood Space — Daily Check-In | MindCare{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Optional &bull; 100% Private on Your Device</span>
+    <h1>Mood Space: How Are You Arriving Today?</h1>
+    <p class="lead">
+      Take thirty quiet seconds to check in with yourself. Your check-ins stay strictly inside your own browser—nothing is uploaded or stored on any server.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid--2" style="align-items: start;">
+      <!-- Check-In Card -->
+      <article class="card card--lavender">
+        <span class="badge">Step 1 &bull; Select Your Mood</span>
+        <h3>Today's Gentle Check-In</h3>
+        <p>There is no "right" emotion to feel. Pick whichever word feels closest right now:</p>
+
+        <div class="mood-grid" id="moodOptions" role="radiogroup" aria-label="Choose your current mood">
+          <button type="button" class="mood-chip" data-mood="Calm" data-tone="sage" data-tip="Notice what helped bring this steadiness today—maybe a quiet routine, rest, or good conversation.">
+            <span class="mood-chip__emoji" aria-hidden="true">&#127807;</span>
+            <span>Calm</span>
+          </button>
+          <button type="button" class="mood-chip" data-mood="Hopeful" data-tone="lavender" data-tip="Hold onto that spark gently. You can jot down one small thing you're looking forward to in Quiet Corner.">
+            <span class="mood-chip__emoji" aria-hidden="true">&#10024;</span>
+            <span>Hopeful</span>
+          </button>
+          <button type="button" class="mood-chip" data-mood="Tired" data-tone="ivory" data-tip="Fatigue is your body asking for rest, not laziness. Try stepping away from screens for 10 minutes or drinking water.">
+            <span class="mood-chip__emoji" aria-hidden="true">&#127769;</span>
+            <span>Tired</span>
+          </button>
+          <button type="button" class="mood-chip" data-mood="Anxious" data-tone="lavender" data-tip="When thoughts speed up, slowing your exhale helps settle your body. Try a 2-minute round in Breathe With Me.">
+            <span class="mood-chip__emoji" aria-hidden="true">&#127744;</span>
+            <span>Anxious</span>
+          </button>
+          <button type="button" class="mood-chip" data-mood="Overwhelmed" data-tone="pink" data-tip="When everything feels too loud at once, shrink the hour down to one tiny step—or talk with a supportive counselor.">
+            <span class="mood-chip__emoji" aria-hidden="true">&#127754;</span>
+            <span>Overwhelmed</span>
+          </button>
+          <button type="button" class="mood-chip" data-mood="Low" data-tone="pink" data-tip="Heavy days happen. Be extra gentle with yourself today, and remember you can always reach out to Tele-MANAS (14416) or a trusted person.">
+            <span class="mood-chip__emoji" aria-hidden="true">&#129717;</span>
+            <span>Low</span>
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label for="moodNote">Optional One-Line Note (kept private on this device)</label>
+          <input
+            type="text"
+            id="moodNote"
+            class="input"
+            maxlength="160"
+            placeholder="e.g., Tired after lab submission, need an early sleep tonight..."
+          >
+        </div>
+
+        <div class="helpline-actions">
+          <button type="button" id="saveMoodBtn" class="btn btn--primary">Save Check-In</button>
+          <button type="button" id="clearMoodHistoryBtn" class="btn btn--secondary btn--sm">Clear History</button>
+        </div>
+
+        <p id="moodFeedbackMsg" style="font-weight: 700; color: var(--sage-accent); min-height: 1.4em;"></p>
+      </article>
+
+      <!-- Gentle Guidance + Recent Check-Ins -->
+      <div class="grid" style="gap: 1.5rem;">
+        <article class="card card--sage" id="moodSuggestionCard">
+          <span class="badge badge--sage">Gentle Suggestion</span>
+          <h3 id="moodSuggestionTitle">Pick a mood to see a supportive next step</h3>
+          <p id="moodSuggestionText">
+            Mood check-ins are for self-reflection only—never for diagnosing any mental health condition.
+          </p>
+          <div class="helpline-actions" id="moodSuggestionActions">
+            <a href="{{ url_for('breathe') }}" class="btn btn--secondary btn--sm">Breathe With Me</a>
+            <a href="{{ url_for('quiet_corner') }}" class="btn btn--soft btn--sm">Open Quiet Corner</a>
+            <a href="{{ url_for('helplines') }}" class="btn btn--soft btn--sm">Find Support</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="badge">Your Recent Check-Ins</span>
+          <h3>Last 7 Private Reflections</h3>
+          <ul id="moodHistoryList" class="mood-history-list">
+            <li class="mood-history-empty">No check-ins saved yet on this browser.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+
+    <div class="notice notice--safety" style="margin-top: 2rem;">
+      <strong>Privacy &amp; Safety Reminder:</strong> Mood Space does not store data on any server and does not provide clinical screening or diagnosis. If low or anxious feelings last more than two weeks, please speak with a qualified mental health professional or call <strong>Tele-MANAS at <a href="tel:14416">14416</a></strong>.
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Student Sanctuary — Campus & Exam Well-Being | MindCare{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Module 5 &bull; Designed for VTU &amp; College Students</span>
+    <h1>Student Sanctuary</h1>
+    <p class="lead">
+      Balanced tools for navigating internals, semester exams, viva pressure, hostel adjustment, and placement preparation—without burning out.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid--2" style="align-items: start;">
+      <!-- Interactive Pomodoro Focus & Rest Timer -->
+      <article class="card card--lavender" style="text-align: center; align-items: center;">
+        <span class="badge">Study-Rest Rhythm</span>
+        <h3>Mindful Pomodoro Timer</h3>
+        <p id="pomodoroMode">25-Minute Calm Study Block</p>
+        <div id="pomodoroDisplay" class="timer-display">25:00</div>
+        <div class="helpline-actions" style="justify-content: center;">
+          <button type="button" id="pomodoroStart" class="btn btn--primary btn--sm">Start Focus (25m)</button>
+          <button type="button" id="pomodoroBreak" class="btn btn--sage btn--sm">5m Break</button>
+          <button type="button" id="pomodoroReset" class="btn btn--secondary btn--sm">Reset</button>
+        </div>
+        <small style="color: var(--text-muted);">Resting for 5 minutes after 25 minutes of focus protects memory and calm.</small>
+      </article>
+
+      <!-- Verified Student Support Lines -->
+      <article class="card card--sage">
+        <span class="badge badge--sage">Verified Student Support</span>
+        <h3>Someone Is Ready to Listen</h3>
+        <p>You do not have to carry academic pressure alone. Reach out to these official, confidential helplines:</p>
+        <ul class="tip-list">
+          {% for item in student_helplines %}
+            <li>
+              <strong>{{ item.name }}:</strong> {{ item.phone }}
+              <br><small style="color: var(--text-muted);">{{ item.hours }} &bull; Source: {{ item.source_name }} ({{ item.verified_date }})</small>
+            </li>
+          {% endfor %}
+        </ul>
+        <div class="helpline-actions">
+          <a href="{{ url_for('helplines') }}" class="btn btn--primary btn--sm">Open Full Directory</a>
+          <a href="{{ url_for('breathe') }}" class="btn btn--secondary btn--sm">Pre-Exam Breathing</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="section__header" style="margin-top: 3rem;">
+      <div>
+        <h2 class="section__title">Campus &amp; Exam Wellness Guides</h2>
+        <p class="section__subtitle">Practical habits curated for engineering and university semesters.</p>
+      </div>
+    </div>
+
+    <div class="grid grid--2">
+      {% for res in resources %}
+        <article class="card">
+          <span class="badge">{{ res.category }}</span>
+          <h3>{{ res.title }}</h3>
+          <p style="color: var(--plum-deep); font-weight: 600;">{{ res.summary }}</p>
+          <p>{{ res.content }}</p>
+          {% if res.tip_list %}
+            <ul class="tip-list">
+              {% for tip in res.tip_list %}
+                <li>{{ tip }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

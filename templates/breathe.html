@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Breathe With Me — Animated Breathing Studio | MindCare{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Guided Breathwork Studio</span>
+    <h1>Breathe With Me</h1>
+    <p class="lead">
+      Choose a gentle breathing rhythm below, relax your shoulders, and follow the pulsing circle at your own pace.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid--2" style="align-items: center;">
+      <!-- Main Breathing Orb -->
+      <article class="card card--lavender breathing-box">
+        <span class="badge" id="breathPatternBadge">4-4-6 Calming Breath</span>
+
+        <div class="pill-group" style="justify-content: center; margin-top: 0.4rem;" role="group" aria-label="Select breathing pattern">
+          <button type="button" class="pill active breath-pattern-btn" data-inhale="4" data-hold="4" data-exhale="6" data-name="4-4-6 Calming Breath">
+            4-4-6 Calm
+          </button>
+          <button type="button" class="pill breath-pattern-btn" data-inhale="4" data-hold="4" data-exhale="4" data-name="4-4-4-4 Box Breathing">
+            4-4-4 Box Focus
+          </button>
+          <button type="button" class="pill breath-pattern-btn" data-inhale="4" data-hold="7" data-exhale="8" data-name="4-7-8 Evening Wind-Down">
+            4-7-8 Wind-Down
+          </button>
+        </div>
+
+        <div id="breathCircle" class="breath-circle" aria-live="polite">Ready</div>
+
+        <p id="breathStatus" style="font-weight: 600; color: var(--plum-deep);">
+          Press Start to inhale gently for 4s, hold softly for 4s, and exhale slowly for 6s.
+        </p>
+
+        <div class="helpline-actions" style="justify-content: center;">
+          <button type="button" id="breathStart" class="btn btn--primary">Start Breathing</button>
+          <button type="button" id="breathReset" class="btn btn--secondary">Reset</button>
+        </div>
+
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">
+          Completed cycles this session: <strong id="breathCycleCount">0</strong>
+        </p>
+      </article>
+
+      <!-- When to use each rhythm -->
+      <div class="grid" style="gap: 1.25rem;">
+        <article class="card card--sage">
+          <span class="badge badge--sage">Why Slow Breathing Helps</span>
+          <h3>A Gentle Reset for Your Nervous System</h3>
+          <p>
+            When we feel rushed or tense, breathing becomes shallow. Lengthening your exhale signals safety to your body and helps steady your heart rate.
+          </p>
+          <ul class="tip-list">
+            <li><strong>4-4-6 Calm:</strong> Ideal whenever anxious thoughts feel loud—longer exhale encourages relaxation.</li>
+            <li><strong>4-4-4 Box Focus:</strong> Great right before an exam, viva, or presentation to steady concentration.</li>
+            <li><strong>4-7-8 Wind-Down:</strong> Helpful in the evening when trying to unwind before sleep.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>Keep Your Comfort First</h3>
+          <p>
+            If holding your breath ever feels uncomfortable or dizzy, skip the hold and simply breathe in and out softly at a natural pace.
+          </p>
+          <div class="helpline-actions">
+            <a href="{{ url_for('quiet_corner') }}" class="btn btn--soft btn--sm">Continue to Quiet Corner</a>
+            <a href="{{ url_for('mood_space') }}" class="btn btn--secondary btn--sm">Check In at Mood Space</a>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="notice notice--safety" style="margin-top: 2rem;">
+      <strong>Wellness Disclaimer:</strong> Breathing exercises support everyday calm and mindfulness; they are not a medical treatment for panic disorders or respiratory conditions. If you experience frequent panic or distress, please consult a qualified professional.
+    </div>
+  </div>
+</section>
+{% endblock %}

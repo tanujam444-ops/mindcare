@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Self-Care Resources | MindCare{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Everyday Emotional Care</span>
+    <h1>Self-Care Resources &amp; Calming Activities</h1>
+    <p class="lead">
+      Simple, interactive exercises to help you pause, slow your breathing, and reflect privately.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="notice notice--safety" style="margin-top: 0; margin-bottom: 1.75rem;">
+      <strong>Wellness Note:</strong> Self-care exercises promote everyday relaxation and mindfulness—they are <strong>not medical treatment</strong> and do not replace therapy or medical care. If you are experiencing severe distress, please contact a qualified professional or call <a href="tel:14416">14416</a>.
+    </div>
+
+    <div class="grid grid--2">
+      <!-- Guided 4-4-6 Breathing Widget -->
+      <article class="card card--lavender breathing-box">
+        <span class="badge">Interactive Exercise</span>
+        <h3>4-4-6 Guided Breathing</h3>
+        <p id="breathStatus">Press Start to follow a gentle 4-second inhale, 4-second hold, and 6-second exhale.</p>
+
+        <div id="breathCircle" class="breath-circle" aria-live="polite">Ready</div>
+
+        <div class="helpline-actions" style="justify-content: center;">
+          <button type="button" id="breathStart" class="btn btn--primary">Start 4-4-6 Breathing</button>
+          <button type="button" id="breathReset" class="btn btn--secondary">Reset</button>
+        </div>
+      </article>
+
+      <!-- 5-4-3-2-1 Grounding Technique -->
+      <article class="card">
+        <span class="badge badge--mint">Sensory Reset</span>
+        <h3>5-4-3-2-1 Grounding Checklist</h3>
+        <p>When thoughts feel overwhelming, gently anchor your attention in your physical surroundings:</p>
+
+        <ul class="checklist">
+          <li><label><input type="checkbox" class="grounding-check"> <span><strong>5 things you can see</strong> around you right now</span></label></li>
+          <li><label><input type="checkbox" class="grounding-check"> <span><strong>4 things you can physically feel</strong> (chair, desk, feet on floor)</span></label></li>
+          <li><label><input type="checkbox" class="grounding-check"> <span><strong>3 things you can hear</strong> in the background</span></label></li>
+          <li><label><input type="checkbox" class="grounding-check"> <span><strong>2 things you can smell</strong> nearby</span></label></li>
+          <li><label><input type="checkbox" class="grounding-check"> <span><strong>1 calming thing</strong> or kind thought for yourself</span></label></li>
+        </ul>
+        <p id="groundingProgress" style="font-weight: 700; color: var(--purple-700);">0 of 5 grounding steps checked</p>
+      </article>
+    </div>
+
+    <!-- Browser-Private Reflection Journal -->
+    <article class="card" style="margin-top: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <span class="badge">100% Browser-Private</span>
+          <h3 style="margin-top: 0.5rem;">Private Journaling Prompt</h3>
+        </div>
+        <button type="button" id="newPromptBtn" class="btn btn--soft btn--sm">New Reflection Prompt</button>
+      </div>
+
+      <p id="journalPrompt" style="font-weight: 700; color: var(--purple-800); font-size: 1.05rem;">
+        What is one thing weighing on my mind today, and what is one small step I can take?
+      </p>
+
+      <textarea
+        id="privateJournalText"
+        class="textarea"
+        rows="5"
+        placeholder="Write your thoughts freely here... Nothing typed in this box is ever sent to any server or database."
+        aria-label="Private browser-only journal"
+      ></textarea>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+        <small id="journalSaveStatus" style="color: var(--text-light);">
+          Privacy guarantee: Saved strictly in your browser's local storage on this device only.
+        </small>
+        <button type="button" id="clearJournalBtn" class="btn btn--danger btn--sm">Clear Journal</button>
+      </div>
+    </article>
+
+    {% if resources %}
+      <div class="section__header" style="margin-top: 2.5rem;">
+        <div>
+          <h2 class="section__title">Additional Self-Care Guides</h2>
+          <p class="section__subtitle">Resources managed in the MindCare library.</p>
+        </div>
+      </div>
+      <div class="grid grid--2">
+        {% for res in resources %}
+          <article class="card">
+            <span class="badge">{{ res.category }}</span>
+            <h3>{{ res.title }}</h3>
+            <p>{{ res.content }}</p>
+            {% if res.tip_list %}
+              <ul class="tip-list">
+                {% for tip in res.tip_list %}
+                  <li>{{ tip }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

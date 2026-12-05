@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}MindCare — Your Mind Deserves a Little Kindness{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container hero__grid">
+    <div>
+      <span class="eyebrow">Gentle Mental Wellness &bull; Verified Support</span>
+      <h1>Your mind deserves a little kindness.</h1>
+      <p class="lead">
+        A safe space to learn, breathe, find support and understand your mental well-being.
+      </p>
+
+      <div class="hero__actions">
+        <a href="{{ url_for('helplines') }}" class="btn btn--primary">Explore Support</a>
+        <a href="{{ url_for('awareness') }}" class="btn btn--secondary">Discover Resources</a>
+      </div>
+
+      <div class="notice notice--safety">
+        <strong>Care Disclaimer:</strong> MindCare shares educational guidance and verified public helplines only. We do not diagnose medical conditions or replace qualified mental health professionals.
+      </div>
+    </div>
+
+    <!-- Custom Abstract Mental Wellness SVG Illustration -->
+    <div class="hero-illustration-card" aria-label="Abstract mental wellness illustration">
+      <svg class="hero-illustration-svg" viewBox="0 0 520 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Calming abstract illustration representing balance, breath, and emotional support">
+        <rect width="520" height="420" rx="22" fill="#FCF9F4"/>
+        <!-- Organic Soft Lavender & Sage Shapes -->
+        <path d="M74 115C110 42 225 22 302 68C379 114 452 72 470 158C488 244 428 345 332 365C236 385 112 362 66 286C20 210 38 188 74 115Z" fill="#EDE8F8"/>
+        <path d="M128 175C166 105 268 95 344 134C420 173 438 258 394 316C350 374 226 376 154 334C82 292 90 245 128 175Z" fill="#DCEAE2" opacity="0.88"/>
+        <circle cx="378" cy="118" r="58" fill="#F6E1E6" opacity="0.9"/>
+        <circle cx="130" cy="112" r="24" fill="#DCD2F6"/>
+        <!-- Calm Halo Rings -->
+        <circle cx="262" cy="214" r="98" stroke="#7658C7" stroke-width="1.6" stroke-dasharray="6 8" opacity="0.55"/>
+        <circle cx="262" cy="214" r="72" fill="#FFFDF9" stroke="#C3DCCF" stroke-width="2"/>
+        <!-- Abstract Botanical & Heart-Leaf Form -->
+        <path d="M262 258C262 258 214 228 214 196C214 179 227 166 243 166C252 166 258 171 262 177C266 171 272 166 281 166C297 166 310 179 310 196C310 228 262 258 262 258Z" fill="#B86B7D" opacity="0.82"/>
+        <path d="M262 260V196" stroke="#FCF9F4" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M262 224C250 216 244 206 242 197" stroke="#FCF9F4" stroke-width="2" stroke-linecap="round"/>
+        <path d="M262 216C274 208 280 200 282 191" stroke="#FCF9F4" stroke-width="2" stroke-linecap="round"/>
+        <!-- Gentle Floating Accents -->
+        <circle cx="164" cy="296" r="10" fill="#7658C7" opacity="0.45"/>
+        <circle cx="386" cy="274" r="14" fill="#3D6B53" opacity="0.35"/>
+        <path d="M96 336C148 318 190 326 226 346" stroke="#2D1936" stroke-width="1.6" stroke-linecap="round" opacity="0.3"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- Daily Positive Reminder -->
+<section class="section" style="padding-top: 1rem; padding-bottom: 1.5rem;">
+  <div class="container">
+    <div class="reminder-banner">
+      <div>
+        <span class="badge badge--sage">Daily Positive Reminder</span>
+        <p id="dailyReminderText" class="reminder-banner__quote">
+          "You do not have to carry everything at once. One small, gentle step today is enough."
+        </p>
+      </div>
+      <button type="button" id="newReminderBtn" class="btn btn--secondary btn--sm">New Reminder</button>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Helpline Section -->
+<section class="section">
+  <div class="container">
+    <div class="section__header">
+      <div>
+        <span class="eyebrow">Official &amp; Verified 24/7 Care</span>
+        <h2 class="section__title">Featured Helplines</h2>
+        <p class="section__subtitle">Every contact includes its official source and verification date ({{ featured_helplines[0].verified_date if featured_helplines else '2026-12-05' }}).</p>
+      </div>
+      <a href="{{ url_for('helplines') }}" class="btn btn--primary btn--sm">View All {{ counts.helplines }} Helplines &rarr;</a>
+    </div>
+
+    <div class="grid grid--3">
+      {% for item in featured_helplines %}
+        {% set dial = item.phone.split('/')[0].strip().replace(' ', '').replace('-', '') %}
+        <article class="card {% if item.is_emergency %}card--pink{% else %}card--lavender{% endif %}">
+          <span class="badge {% if item.is_emergency %}badge--pink{% endif %}">{{ item.category }}</span>
+          <h3>{{ item.name }}</h3>
+          <div class="helpline-phone">{{ item.phone }}</div>
+          <p>{{ item.hours }} &bull; {{ item.languages }}</p>
+          <div class="helpline-source">
+            <div><strong>Source:</strong> {{ item.source_name }}</div>
+            <div><strong>Verified:</strong> {{ item.verified_date }}</div>
+          </div>
+          <div class="helpline-actions">
+            <a href="tel:{{ dial }}" class="btn btn--primary btn--sm">Call Now</a>
+            <button type="button" class="btn btn--secondary btn--sm copy-phone-btn" data-phone="{{ item.phone }}">Copy</button>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Mental Wellness Resource Cards (All Unique Spaces) -->
+<section class="section">
+  <div class="container">
+    <div class="section__header">
+      <div>
+        <span class="eyebrow">Eight Thoughtful Spaces</span>
+        <h2 class="section__title">Mental Wellness Resources</h2>
+        <p class="section__subtitle">Explore private reflections, guided breathwork, student tools, and myth-busting education at your own pace.</p>
+      </div>
+    </div>
+
+    <div class="grid grid--3">
+      <article class="card card--lavender">
+        <span class="badge">Check-In</span>
+        <h3>Mood Space</h3>
+        <p>Take 30 seconds for an optional daily mood check-in saved strictly on your own device, with gentle next-step ideas.</p>
+        <div class="helpline-actions">
+          <a href="{{ url_for('mood_space') }}" class="btn btn--secondary btn--sm">Open Mood Space</a>
+        </div>
+      </article>
+
+      <article class="card card--sage">
+        <span class="badge badge--sage">Breathwork</span>
+        <h3>Breathe With Me</h3>
+        <p>Follow a calm animated orb with selectable 4-4-6, Box Focus, and 4-7-8 rhythms whenever your thoughts feel rushed.</p>
+        <div class="helpline-actions">
+          <a href="{{ url_for('breathe') }}" class="btn btn--secondary btn--sm">Start Breathing</a>
+        </div>
+      </article>
+
+      <article class="card card--pink">
+        <span class="badge badge--pink">Reflection</span>
+        <h3>Quiet Corner</h3>
+        <p>Write in a browser-private journal, export notes as a `.txt` file, and try the 5-4-3-2-1 sensory grounding checklist.</p>
+        <div class="helpline-actions">
+          <a href="{{ url_for('quiet_corner') }}" class="btn btn--secondary btn--sm">Enter Quiet Corner</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <span class="badge">Advocacy</span>
+        <h3>Myth Buster</h3>
+        <p>Flip interactive myth-and-fact cards and learn supportive, respectful ways to check in on friends.</p>
+        <div class="helpline-actions">
+          <a href="{{ url_for('myth_buster') }}" class="btn btn--secondary btn--sm">Explore Myths &amp; Facts</a>
+        </div>
+      </article>
+
+      <article class="card card--lavender">
+        <span class="badge">Education</span>
+        <h3>Awareness Library</h3>
+        <p>Read clear, non-diagnostic guides on stress, anxiety, depression, burnout, and everyday emotional well-being.</p>
+        <div class="helpline-actions">
+          <a href="{{ url_for('awareness') }}" class="btn btn--secondary btn--sm">Browse {{ counts.resources }} Articles</a>
+        </div>
+      </article>
+
+      <article class="card card--sage">
+        <span class="badge badge--sage">Community</span>
+        <h3>Contact &amp; Feedback</h3>
+        <p>Share feedback anonymously or suggest a verified regional counseling helpline to strengthen this community directory.</p>
+        <div class="helpline-actions">
+          <a href="{{ url_for('feedback') }}" class="btn btn--secondary btn--sm">Send Feedback</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Student Wellness Spotlight -->
+<section class="section">
+  <div class="container">
+    <div class="student-spotlight">
+      <div>
+        <span class="badge badge--sage">Built for Campus &amp; VTU Semesters</span>
+        <h2 style="margin-top: 0.85rem; margin-bottom: 0.75rem;">Student Sanctuary</h2>
+        <p>
+          Handling internals, backlogs, viva pressure, hostel homesickness, or placement stress? Student Sanctuary brings together a 25/5 Pomodoro focus timer, practical exam routines, and verified student support helplines.
+        </p>
+        <div class="helpline-actions" style="margin-top: 1.25rem;">
+          <a href="{{ url_for('student_sanctuary') }}" class="btn btn--sage">Visit Student Sanctuary &rarr;</a>
+          <a href="{{ url_for('helplines', category='Student & Youth') }}" class="btn btn--secondary btn--sm">Student Helplines</a>
+        </div>
+      </div>
+
+      <div class="student-spotlight__box">
+        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Quick Student Support</h3>
+        <p style="font-size: 0.92rem; margin-bottom: 0.75rem;">
+          <strong>Manodarpan (Ministry of Education):</strong><br>
+          Toll-free: <a href="tel:8448440632" style="color: var(--pink-mid); font-weight: 700;">8448440632</a>
+        </p>
+        <p style="font-size: 0.92rem; margin: 0;">
+          <strong>Tele-MANAS (24/7 Govt. of India):</strong><br>
+          Dial: <a href="tel:14416" style="color: var(--pink-mid); font-weight: 700;">14416</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

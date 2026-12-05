@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Awareness Library — Mental Health Education | MindCare{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Module 7 &bull; Evidence-Informed Education</span>
+    <h1>Awareness Library</h1>
+    <p class="lead">
+      Clear, compassionate articles on stress, anxiety, depression, and emotional well-being—designed to build mental health literacy without judgment.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="notice notice--safety" style="margin-top: 0; margin-bottom: 1.75rem;">
+      <strong>Non-Diagnostic Notice:</strong> These articles are purely educational and cannot diagnose any mental health condition. Please consult a qualified doctor, clinical psychologist, or psychiatrist for personal assessment or treatment.
+    </div>
+
+    <!-- Topic Filter Pills -->
+    <div class="pill-group" style="margin-bottom: 1.75rem;" role="group" aria-label="Filter articles by topic">
+      <button type="button" class="pill active awareness-filter-pill" data-topic="All">All Topics</button>
+      {% for res in resources %}
+        <button type="button" class="pill awareness-filter-pill" data-topic="{{ res.category }}">{{ res.category }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="grid grid--2">
+      {% for res in resources %}
+        <article class="card awareness-card" data-topic="{{ res.category }}">
+          <span class="badge badge--sage">{{ res.category }}</span>
+          <h3>{{ res.title }}</h3>
+          <p style="color: var(--plum-deep); font-weight: 600;">{{ res.summary }}</p>
+          <p>{{ res.content }}</p>
+
+          {% if res.tip_list %}
+            <div>
+              <strong style="font-size: 0.9rem; color: var(--plum-deep);">Gentle Takeaways:</strong>
+              <ul class="tip-list">
+                {% for tip in res.tip_list %}
+                  <li>{{ tip }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <div class="helpline-source" style="margin-top: auto;">
+            {{ res.source_note }}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="card card--lavender" style="margin-top: 2.25rem;">
+      <span class="badge">Professional Support</span>
+      <h3>When to Speak With a Qualified Specialist</h3>
+      <p>
+        If persistent sadness, worry, sleep disruption, or overwhelm lasts more than two weeks or interferes with classes, work, or relationships, talking with a licensed counselor or psychiatrist can make a real difference.
+      </p>
+      <div class="helpline-actions">
+        <a href="{{ url_for('helplines') }}" class="btn btn--primary btn--sm">Find Verified Helplines</a>
+        <a href="{{ url_for('mood_space') }}" class="btn btn--secondary btn--sm">Visit Mood Space</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

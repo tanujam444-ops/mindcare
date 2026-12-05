@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Quiet Corner — Journaling & Grounding | MindCare{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Slow Down &amp; Reflect</span>
+    <h1>Quiet Corner: Journaling &amp; Sensory Grounding</h1>
+    <p class="lead">
+      A peaceful space for browser-private reflection, 5-4-3-2-1 sensory grounding, and gentle 2-minute desk relaxation activities.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid--2" style="align-items: start;">
+      <!-- Private Journal -->
+      <article class="card card--lavender">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem;">
+          <span class="badge">100% Browser-Private</span>
+          <button type="button" id="newPromptBtn" class="btn btn--soft btn--sm">New Prompt</button>
+        </div>
+
+        <h3>Guided Reflection Journal</h3>
+        <p id="journalPrompt" style="font-weight: 700; color: var(--plum-deep); font-size: 1.04rem;">
+          What is one thing weighing on my mind today, and what is one small kindness I can offer myself?
+        </p>
+
+        <textarea
+          id="privateJournalText"
+          class="textarea"
+          rows="7"
+          placeholder="Write freely without editing yourself... Everything here stays inside your own browser."
+          aria-label="Private browser-only journal"
+        ></textarea>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem;">
+          <small id="journalSaveStatus" style="color: var(--text-muted);">
+            Saved locally on this device only. Never sent to any server.
+          </small>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" id="downloadJournalBtn" class="btn btn--secondary btn--sm">Download .txt</button>
+            <button type="button" id="clearJournalBtn" class="btn btn--danger btn--sm">Clear</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5-4-3-2-1 Grounding -->
+      <article class="card card--sage">
+        <span class="badge badge--sage">Sensory Anchor</span>
+        <h3>5-4-3-2-1 Grounding Checklist</h3>
+        <p>Bring your focus gently back into the room around you, one sense at a time:</p>
+
+        <ul class="checklist">
+          <li><label><input type="checkbox" class="grounding-check"> <span><strong>5 things you can see</strong> around you right now</span></label></li>
+          <li><label><input type="checkbox" class="grounding-check"> <span><strong>4 things you can touch</strong> (desk, fabric, floor under feet)</span></label></li>
+          <li><label><input type="checkbox" class="grounding-check"> <span><strong>3 things you can hear</strong> softly in the distance</span></label></li>
+          <li><label><input type="checkbox" class="grounding-check"> <span><strong>2 things you can smell</strong> nearby</span></label></li>
+          <li><label><input type="checkbox" class="grounding-check"> <span><strong>1 kind thought</strong> or steady breath for yourself</span></label></li>
+        </ul>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+          <p id="groundingProgress" style="font-weight: 700; color: var(--sage-accent); margin: 0;">
+            0 of 5 grounding steps checked
+          </p>
+          <button type="button" id="resetGroundingBtn" class="btn btn--secondary btn--sm">Reset Checklist</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- Distinct Gentle Relaxation Activities -->
+    <div class="section__header" style="margin-top: 3rem;">
+      <div>
+        <h2 class="section__title">2-Minute Relaxation Activities</h2>
+        <p class="section__subtitle">Offline mini-breaks you can practice between lectures or study sessions.</p>
+      </div>
+    </div>
+
+    <div class="grid grid--3">
+      <article class="card card--pink">
+        <span class="badge badge--pink">Physical Unwind</span>
+        <h3>Shoulder &amp; Jaw Release</h3>
+        <p>Unclench your teeth, drop your shoulders away from your ears, and roll your neck gently left and right for 30 seconds.</p>
+      </article>
+
+      <article class="card">
+        <span class="badge">Screen Reset</span>
+        <h3>20-20-20 Eye Break</h3>
+        <p>Every 20 minutes of laptop study, look at something at least 20 feet away (like a tree or sky out the window) for 20 seconds.</p>
+      </article>
+
+      <article class="card card--lavender">
+        <span class="badge">Mindful Pause</span>
+        <h3>Warm Water or Tea Ritual</h3>
+        <p>Drink a glass of water slowly without scrolling on your phone—notice the temperature and give your brain 2 quiet minutes.</p>
+      </article>
+    </div>
+
+    {% if resources %}
+      <div class="grid grid--2" style="margin-top: 2rem;">
+        {% for res in resources %}
+          <article class="card">
+            <span class="badge">{{ res.category }}</span>
+            <h3>{{ res.title }}</h3>
+            <p>{{ res.content }}</p>
+            {% if res.tip_list %}
+              <ul class="tip-list">
+                {% for tip in res.tip_list %}
+                  <li>{{ tip }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="notice notice--safety" style="margin-top: 2rem;">
+      <strong>Important:</strong> Quiet Corner tools support everyday well-being and reflection and are <strong>not medical treatment</strong>. For persistent emotional distress, please reach out to a qualified professional or visit <a href="{{ url_for('helplines') }}">Find Support</a>.
+    </div>
+  </div>
+</section>
+{% endblock %}

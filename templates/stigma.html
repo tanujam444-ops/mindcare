@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Myth Buster — Break the Stigma | MindCare{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Module 6 &bull; Empathy Over Stigma</span>
+    <h1>Myth Buster: Facts That Support Healing</h1>
+    <p class="lead">
+      Silence and misconceptions keep people from asking for help early. Click any card below to uncover the respectful truth behind common mental health myths.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section__header">
+      <div>
+        <h2 class="section__title">Interactive Myth vs. Fact Cards</h2>
+        <p class="section__subtitle">Tap "Reveal Fact" on any card or view all truths at once.</p>
+      </div>
+      <button type="button" id="revealAllFacts" class="btn btn--secondary btn--sm">Reveal All Facts</button>
+    </div>
+
+    <div class="grid grid--2">
+      <article class="card card--pink myth-card">
+        <span class="badge badge--pink">Myth #1</span>
+        <h3>"Seeking counseling or therapy is a sign of weakness."</h3>
+        <p>Many students delay asking for support because they worry peers or family will judge them.</p>
+        <div class="helpline-actions">
+          <button type="button" class="btn btn--primary btn--sm toggle-fact-btn">Reveal Fact</button>
+        </div>
+        <div class="myth-card__answer">
+          <strong>Fact:</strong> Recognizing when you need support and talking to a qualified professional takes courage and self-awareness—just like seeing a doctor for a physical injury.
+        </div>
+      </article>
+
+      <article class="card card--pink myth-card">
+        <span class="badge badge--pink">Myth #2</span>
+        <h3>"College students should just push through stress alone."</h3>
+        <p>Chronic exhaustion is sometimes treated as a normal badge of honor during engineering semesters.</p>
+        <div class="helpline-actions">
+          <button type="button" class="btn btn--primary btn--sm toggle-fact-btn">Reveal Fact</button>
+        </div>
+        <div class="myth-card__answer">
+          <strong>Fact:</strong> Ongoing unmanaged stress harms sleep, concentration, and physical health. Healthy boundaries, rest, and counseling improve both well-being and learning.
+        </div>
+      </article>
+
+      <article class="card card--pink myth-card">
+        <span class="badge badge--pink">Myth #3</span>
+        <h3>"Checking in about self-harm puts the idea in someone's head."</h3>
+        <p>Friends sometimes hold back out of fear of saying the wrong sentence.</p>
+        <div class="helpline-actions">
+          <button type="button" class="btn btn--primary btn--sm toggle-fact-btn">Reveal Fact</button>
+        </div>
+        <div class="myth-card__answer">
+          <strong>Fact:</strong> Calm, caring conversations reduce isolation and help connect someone with professional crisis support such as Tele-MANAS (14416).
+        </div>
+      </article>
+
+      <article class="card card--pink myth-card">
+        <span class="badge badge--pink">Myth #4</span>
+        <h3>"Mental health struggles are rare and permanent."</h3>
+        <p>Stigma makes people feel like they are the only person struggling in a crowded classroom.</p>
+        <div class="helpline-actions">
+          <button type="button" class="btn btn--primary btn--sm toggle-fact-btn">Reveal Fact</button>
+        </div>
+        <div class="myth-card__answer">
+          <strong>Fact:</strong> Mental health challenges are common, and with timely professional care, supportive communities, and healthy routines, people recover and thrive.
+        </div>
+      </article>
+    </div>
+
+    <div class="card card--lavender" style="margin-top: 2.25rem;">
+      <span class="badge">Supportive Language Guide</span>
+      <h3>Say This Instead: Everyday Kindness</h3>
+      <div class="say-grid">
+        <div class="say-pill say-pill--avoid">
+          <strong>Avoid saying:</strong> "Others have it much worse, just cheer up."
+        </div>
+        <div class="say-pill say-pill--use">
+          <strong>Try saying:</strong> "That sounds really heavy. I'm here to listen whenever you want."
+        </div>
+        <div class="say-pill say-pill--avoid">
+          <strong>Avoid saying:</strong> "Why can't you just focus and study?"
+        </div>
+        <div class="say-pill say-pill--use">
+          <strong>Try saying:</strong> "Want to take a short walk or reach out to a counselor together?"
+        </div>
+      </div>
+    </div>
+
+    {% if resources %}
+      <div class="grid grid--2" style="margin-top: 1.75rem;">
+        {% for res in resources %}
+          <article class="card">
+            <span class="badge">{{ res.category }}</span>
+            <h3>{{ res.title }}</h3>
+            <p>{{ res.content }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

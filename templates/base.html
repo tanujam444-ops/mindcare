@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MindCare — Gentle Mental Wellness &amp; Verified Support{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <!-- Gentle Top Support Bar -->
+  <div class="support-ribbon" role="region" aria-label="24/7 verified crisis support">
+    <div class="container support-ribbon__inner">
+      <span>
+        Need someone to talk to right now?
+        <strong>Tele-MANAS (24/7, Govt. of India):</strong>
+        <a href="tel:14416">14416</a> or <a href="tel:18008914416">1800-891-4416</a>
+      </span>
+      <span>Immediate emergency: <a href="tel:112">112</a></span>
+    </div>
+  </div>
+
+  <!-- Editorial Navigation Bar -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 27C16 27 5 20.2 5 11.8C5 8.1 7.9 5.2 11.5 5.2C13.7 5.2 15.1 6.3 16 7.7C16.9 6.3 18.3 5.2 20.5 5.2C24.1 5.2 27 8.1 27 11.8C27 20.2 16 27 16 27Z" fill="currentColor" opacity="0.9"/>
+            <circle cx="16" cy="14" r="3.2" fill="#FCF9F4"/>
+          </svg>
+        </span>
+        <span class="brand__text">MindCare</span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false">
+        <span class="nav-toggle__line"></span>
+        <span class="nav-toggle__line"></span>
+        <span>Menu</span>
+      </button>
+
+      <nav class="nav-wrap" aria-label="Primary navigation">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a></li>
+          <li><a href="{{ url_for('helplines') }}" class="{% if request.endpoint == 'helplines' %}active{% endif %}">Find Support</a></li>
+          <li><a href="{{ url_for('mood_space') }}" class="{% if request.endpoint == 'mood_space' %}active{% endif %}">Mood Space</a></li>
+          <li><a href="{{ url_for('breathe') }}" class="{% if request.endpoint == 'breathe' %}active{% endif %}">Breathe</a></li>
+          <li><a href="{{ url_for('quiet_corner') }}" class="{% if request.endpoint == 'quiet_corner' %}active{% endif %}">Quiet Corner</a></li>
+          <li><a href="{{ url_for('student_sanctuary') }}" class="{% if request.endpoint == 'student_sanctuary' %}active{% endif %}">Students</a></li>
+          <li><a href="{{ url_for('myth_buster') }}" class="{% if request.endpoint == 'myth_buster' %}active{% endif %}">Myth Buster</a></li>
+          <li><a href="{{ url_for('awareness') }}" class="{% if request.endpoint == 'awareness' %}active{% endif %}">Library</a></li>
+          <li><a href="{{ url_for('feedback') }}" class="{% if request.endpoint == 'feedback' %}active{% endif %}">Feedback</a></li>
+          <li>
+            {% if is_admin %}
+              <a href="{{ url_for('admin_dashboard') }}" class="nav-pill">Admin</a>
+            {% else %}
+              <a href="{{ url_for('admin_login') }}" class="nav-pill">Admin</a>
+            {% endif %}
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-stack" role="status" aria-live="polite">
+        {% for category, message in messages %}
+          <div class="flash flash--{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Main Content -->
+  <main class="page-transition">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Editorial Wellness Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand brand--light">
+            <span class="brand__mark" aria-hidden="true">&#10047;</span>
+            <span class="brand__text">MindCare</span>
+          </div>
+          <p class="footer-copy">
+            A gentle, community-centered mental wellness awareness platform and verified helpline directory built for VTU 3rd-Semester Information Science &amp; Engineering.
+          </p>
+          <p class="footer-safety">
+            <strong>Care Disclaimer:</strong> MindCare shares educational guidance and verified public helplines. It does not diagnose medical conditions or replace qualified mental health professionals.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Sanctuary Spaces</h4>
+          <ul class="footer-list">
+            <li><a href="{{ url_for('helplines') }}">Find Your Support</a></li>
+            <li><a href="{{ url_for('mood_space') }}">Mood Space Check-In</a></li>
+            <li><a href="{{ url_for('breathe') }}">Breathe With Me</a></li>
+            <li><a href="{{ url_for('quiet_corner') }}">Quiet Corner</a></li>
+            <li><a href="{{ url_for('student_sanctuary') }}">Student Sanctuary</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Learn &amp; Connect</h4>
+          <ul class="footer-list">
+            <li><a href="{{ url_for('myth_buster') }}">Myth Buster</a></li>
+            <li><a href="{{ url_for('awareness') }}">Awareness Library</a></li>
+            <li><a href="{{ url_for('feedback') }}">Contact &amp; Feedback</a></li>
+            <li><a href="tel:14416">Tele-MANAS: 14416</a></li>
+            <li><a href="tel:18005990019">KIRAN: 1800-599-0019</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>MindCare Wellness Platform &bull; VTU Community Project</span>
+        <span>Crafted with HTML, CSS, JavaScript, Python Flask &amp; SQLite</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

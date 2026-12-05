@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Find Your Support — Verified Helplines | MindCare{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Module 1 &bull; Official &amp; Verified Directory</span>
+    <h1>Find Your Support</h1>
+    <p class="lead">
+      Browse official, verified mental health and crisis helplines. Every listing displays its public source and verification date so you can reach out with confidence.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <form class="filter-bar" method="get" action="{{ url_for('helplines') }}">
+      <div class="search-row">
+        <input
+          type="text"
+          id="helplineSearch"
+          name="q"
+          class="input"
+          value="{{ search_query }}"
+          placeholder="Search by helpline name, number, language (e.g., Kannada, student, 24/7)..."
+          aria-label="Search verified helplines"
+        >
+        <input type="hidden" name="category" value="{{ selected_category }}">
+        <button type="submit" class="btn btn--primary">Search</button>
+        {% if search_query or selected_category != 'All' %}
+          <a href="{{ url_for('helplines') }}" class="btn btn--secondary">Reset</a>
+        {% endif %}
+      </div>
+
+      <div class="pill-group" role="group" aria-label="Filter helplines by category">
+        <a
+          href="{{ url_for('helplines', q=search_query, category='All') }}"
+          class="pill {% if selected_category == 'All' %}active{% endif %}"
+        >All Categories</a>
+        {% for cat in helpline_categories %}
+          <a
+            href="{{ url_for('helplines', q=search_query, category=cat) }}"
+            class="pill {% if selected_category == cat %}active{% endif %}"
+          >{{ cat }}</a>
+        {% endfor %}
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+        <span id="helplineCount" style="font-size: 0.9rem; font-weight: 700; color: var(--plum-deep);">
+          {{ helplines|length }} helpline{{ '' if helplines|length == 1 else 's' }} shown
+        </span>
+        <span style="font-size: 0.85rem; color: var(--text-light);">
+          Type to filter instantly or press Search to query SQLite.
+        </span>
+      </div>
+    </form>
+
+    {% if helplines %}
+      <div class="grid grid--2">
+        {% for item in helplines %}
+          {% set primary_dial = item.phone.split('/')[0].strip().replace(' ', '').replace('-', '') %}
+          <article
+            class="card helpline-card {% if item.is_emergency %}card--emergency{% else %}card--lavender{% endif %}"
+            data-search="{{ (item.name ~ ' ' ~ item.category ~ ' ' ~ item.phone ~ ' ' ~ item.languages ~ ' ' ~ item.description)|lower }}"
+          >
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <span class="badge {% if item.is_emergency %}badge--pink{% endif %}">{{ item.category }}</span>
+              {% if item.is_emergency %}
+                <span class="badge badge--pink">24/7 Priority Support</span>
+              {% endif %}
+            </div>
+
+            <h3>{{ item.name }}</h3>
+            <div class="helpline-phone">{{ item.phone }}</div>
+            <p>{{ item.description }}</p>
+
+            <div class="helpline-meta">
+              <div><strong>Hours:</strong> {{ item.hours }}</div>
+              <div><strong>Languages:</strong> {{ item.languages }}</div>
+            </div>
+
+            <div class="helpline-source">
+              <div><strong>Official Source:</strong> <a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">{{ item.source_name }}</a></div>
+              <div><strong>Verified Date:</strong> {{ item.verified_date }}</div>
+            </div>
+
+            <div class="helpline-actions">
+              <a href="tel:{{ primary_dial }}" class="btn btn--primary btn--sm">Call Now</a>
+              <button type="button" class="btn btn--secondary btn--sm copy-phone-btn" data-phone="{{ item.phone }}">
+                Copy Number
+              </button>
+              <a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--soft btn--sm">
+                Official Site
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card">
+        <h3>No matching helplines found</h3>
+        <p>Try clearing your search box or selecting "All Categories" to see every verified helpline.</p>
+        <div>
+          <a href="{{ url_for('helplines') }}" class="btn btn--primary btn--sm">Show All Helplines</a>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="notice notice--safety" style="margin-top: 2rem;">
+      <strong>Care Disclaimer:</strong> MindCare verifies phone numbers from official government and institutional portals, though schedules may change over time. In an immediate life-threatening emergency, dial <strong>112</strong> or visit the nearest hospital emergency department. For clinical evaluation, please consult a qualified psychiatrist or clinical psychologist.
+    </div>
+  </div>
+</section>
+{% endblock %}

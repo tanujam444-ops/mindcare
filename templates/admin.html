@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | MindCare{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <span class="eyebrow">Administrator Module</span>
+      <h1>MindCare Admin Dashboard</h1>
+      <p class="lead" style="margin-bottom: 0;">Manage verified helplines, educational resources, and user feedback stored in SQLite.</p>
+    </div>
+    <form method="post" action="{{ url_for('admin_logout') }}">
+      <button type="submit" class="btn btn--secondary">Sign Out</button>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <!-- Summary Stats -->
+    <div class="grid grid--4" style="margin-bottom: 2rem;">
+      <div class="stat-card">
+        <div class="stat-card__value">{{ stats.helplines }}</div>
+        <div class="stat-card__label">Verified Helplines</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__value">{{ stats.resources }}</div>
+        <div class="stat-card__label">Educational Resources</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__value">{{ stats.feedback }}</div>
+        <div class="stat-card__label">Total Feedback</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__value">{{ stats.new_feedback }}</div>
+        <div class="stat-card__label">New Feedback</div>
+      </div>
+    </div>
+
+    <!-- Admin Section Switcher -->
+    <div class="pill-group" style="margin-bottom: 1.5rem;">
+      <button type="button" class="pill active" data-admin-tab="helplines">Manage Helplines</button>
+      <button type="button" class="pill" data-admin-tab="resources">Manage Resources</button>
+      <button type="button" class="pill" data-admin-tab="feedback">Review Feedback</button>
+    </div>
+
+    <!-- Panel 1: Helplines -->
+    <div data-admin-panel="helplines">
+      <div class="grid grid--2" style="align-items: start;">
+        <article class="card">
+          <h3>Add Verified Helpline</h3>
+          <form method="post" action="{{ url_for('admin_add_helpline') }}" class="form-grid">
+            <div class="form-group">
+              <label for="h_name">Organization / Helpline Name *</label>
+              <input type="text" id="h_name" name="name" class="input" required>
+            </div>
+            <div class="form-group">
+              <label for="h_cat">Category *</label>
+              <select id="h_cat" name="category" class="select" required>
+                {% for cat in helpline_categories %}
+                  <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="h_phone">Verified Phone Number(s) *</label>
+              <input type="text" id="h_phone" name="phone" class="input" required placeholder="e.g., 14416">
+            </div>
+            <div class="form-group">
+              <label for="h_hours">Operating Hours *</label>
+              <input type="text" id="h_hours" name="hours" class="input" required placeholder="e.g., 24/7">
+            </div>
+            <div class="form-group">
+              <label for="h_lang">Languages *</label>
+              <input type="text" id="h_lang" name="languages" class="input" required placeholder="e.g., English, Hindi, Kannada">
+            </div>
+            <div class="form-group">
+              <label for="h_desc">Description *</label>
+              <textarea id="h_desc" name="description" rows="3" class="textarea" required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="h_src_name">Official Source Name *</label>
+              <input type="text" id="h_src_name" name="source_name" class="input" required placeholder="e.g., Ministry of Health, Govt. of India">
+            </div>
+            <div class="form-group">
+              <label for="h_src_url">Official Source URL *</label>
+              <input type="url" id="h_src_url" name="source_url" class="input" required placeholder="https://...">
+            </div>
+            <div class="form-group">
+              <label for="h_ver">Verification Date *</label>
+              <input type="date" id="h_ver" name="verified_date" class="input" required value="2026-12-05">
+            </div>
+            <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600;">
+              <input type="checkbox" name="is_emergency"> Mark as 24/7 Priority Support
+            </label>
+            <button type="submit" class="btn btn--primary">Save Verified Helpline</button>
+          </form>
+        </article>
+
+        <div class="grid" style="gap: 1rem;">
+          {% for h in helplines %}
+            <article class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <span class="badge">{{ h.category }}</span>
+                <small style="color: var(--text-light);">Verified: {{ h.verified_date }}</small>
+              </div>
+              <h3>{{ h.name }}</h3>
+              <p><strong>{{ h.phone }}</strong> &bull; {{ h.hours }}</p>
+              <p style="font-size: 0.86rem;">Source: {{ h.source_name }}</p>
+
+              <details>
+                <summary style="cursor: pointer; font-weight: 700; color: var(--purple-700);">Edit Helpline</summary>
+                <form method="post" action="{{ url_for('admin_edit_helpline', helpline_id=h.id) }}" class="form-grid" style="margin-top: 0.75rem;">
+                  <input type="text" name="name" class="input" value="{{ h.name }}" required>
+                  <select name="category" class="select" required>
+                    {% for cat in helpline_categories %}
+                      <option value="{{ cat }}" {% if h.category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                  </select>
+                  <input type="text" name="phone" class="input" value="{{ h.phone }}" required>
+                  <input type="text" name="hours" class="input" value="{{ h.hours }}" required>
+                  <input type="text" name="languages" class="input" value="{{ h.languages }}" required>
+                  <textarea name="description" rows="2" class="textarea" required>{{ h.description }}</textarea>
+                  <input type="text" name="source_name" class="input" value="{{ h.source_name }}" required>
+                  <input type="url" name="source_url" class="input" value="{{ h.source_url }}" required>
+                  <input type="date" name="verified_date" class="input" value="{{ h.verified_date }}" required>
+                  <label style="display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" name="is_emergency" {% if h.is_emergency %}checked{% endif %}> Priority Support
+                  </label>
+                  <button type="submit" class="btn btn--primary btn--sm">Update</button>
+                </form>
+              </details>
+
+              <form method="post" action="{{ url_for('admin_delete_helpline', helpline_id=h.id) }}" onsubmit="return confirm('Delete this helpline?');">
+                <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+              </form>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2: Educational Resources -->
+    <div data-admin-panel="resources" style="display: none;">
+      <div class="grid grid--2" style="align-items: start;">
+        <article class="card">
+          <h3>Add Educational Resource</h3>
+          <form method="post" action="{{ url_for('admin_add_resource') }}" class="form-grid">
+            <div class="form-group">
+              <label for="r_title">Title *</label>
+              <input type="text" id="r_title" name="title" class="input" required>
+            </div>
+            <div class="form-group">
+              <label for="r_module">Module *</label>
+              <select id="r_module" name="module" class="select" required>
+                {% for mod in resource_modules %}
+                  <option value="{{ mod }}">{{ mod }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="r_cat">Topic Tag *</label>
+              <input type="text" id="r_cat" name="category" class="input" required placeholder="e.g., Stress, Exam Stress, Relaxation">
+            </div>
+            <div class="form-group">
+              <label for="r_sum">Short Summary *</label>
+              <input type="text" id="r_sum" name="summary" class="input" required>
+            </div>
+            <div class="form-group">
+              <label for="r_content">Detailed Content *</label>
+              <textarea id="r_content" name="content" rows="4" class="textarea" required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="r_tips">Actionable Tips (separate multiple tips with | )</label>
+              <input type="text" id="r_tips" name="tips" class="input" placeholder="Tip one|Tip two|Tip three">
+            </div>
+            <div class="form-group">
+              <label for="r_note">Disclaimer / Source Note</label>
+              <input type="text" id="r_note" name="source_note" class="input" placeholder="Educational resource (non-diagnostic)">
+            </div>
+            <button type="submit" class="btn btn--primary">Publish Resource</button>
+          </form>
+        </article>
+
+        <div class="grid" style="gap: 1rem;">
+          {% for r in resources %}
+            <article class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                <span class="badge">{{ r.module }} &bull; {{ r.category }}</span>
+              </div>
+              <h3>{{ r.title }}</h3>
+              <p>{{ r.summary }}</p>
+
+              <details>
+                <summary style="cursor: pointer; font-weight: 700; color: var(--purple-700);">Edit Resource</summary>
+                <form method="post" action="{{ url_for('admin_edit_resource', resource_id=r.id) }}" class="form-grid" style="margin-top: 0.75rem;">
+                  <input type="text" name="title" class="input" value="{{ r.title }}" required>
+                  <select name="module" class="select" required>
+                    {% for mod in resource_modules %}
+                      <option value="{{ mod }}" {% if r.module == mod %}selected{% endif %}>{{ mod }}</option>
+                    {% endfor %}
+                  </select>
+                  <input type="text" name="category" class="input" value="{{ r.category }}" required>
+                  <input type="text" name="summary" class="input" value="{{ r.summary }}" required>
+                  <textarea name="content" rows="3" class="textarea" required>{{ r.content }}</textarea>
+                  <input type="text" name="tips" class="input" value="{{ r.tips }}">
+                  <input type="text" name="source_note" class="input" value="{{ r.source_note }}">
+                  <button type="submit" class="btn btn--primary btn--sm">Update</button>
+                </form>
+              </details>
+
+              <form method="post" action="{{ url_for('admin_delete_resource', resource_id=r.id) }}" onsubmit="return confirm('Delete this resource?');">
+                <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+              </form>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 3: User Feedback -->
+    <div data-admin-panel="feedback" style="display: none;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Sender</th>
+              <th>Topic</th>
+              <th>Rating</th>
+              <th>Message</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for fb in feedback_list %}
+              <tr>
+                <td>{{ fb.created_at }}</td>
+                <td>
+                  <strong>{{ fb.name }}</strong>
+                  {% if fb.email %}<br><small>{{ fb.email }}</small>{% endif %}
+                </td>
+                <td>{{ fb.category }}</td>
+                <td>{{ fb.rating }}/5</td>
+                <td>{{ fb.message }}</td>
+                <td>
+                  <span class="badge {% if fb.status == 'New' %}badge--emergency{% else %}badge--mint{% endif %}">
+                    {{ fb.status }}
+                  </span>
+                </td>
+                <td>
+                  <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                    <form method="post" action="{{ url_for('admin_toggle_feedback_status', feedback_id=fb.id) }}">
+                      <input type="hidden" name="status" value="{{ 'Reviewed' if fb.status == 'New' else 'New' }}">
+                      <button type="submit" class="btn btn--secondary btn--sm">
+                        Mark {{ 'Reviewed' if fb.status == 'New' else 'New' }}
+                      </button>
+                    </form>
+                    <form method="post" action="{{ url_for('admin_delete_feedback', feedback_id=fb.id) }}" onsubmit="return confirm('Delete this feedback?');">
+                      <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-light);">No feedback submissions yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

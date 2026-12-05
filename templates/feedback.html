@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Contact & Feedback | MindCare{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Module 8 &bull; Community Voices</span>
+    <h1>Contact &amp; Feedback</h1>
+    <p class="lead">
+      Share your experience, suggest a verified mental health helpline, or let us know if any listing needs an update.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid--2" style="align-items: start;">
+      <article class="card">
+        <span class="badge">Anonymous Allowed</span>
+        <h3>Share Your Thoughts</h3>
+        <form method="post" action="{{ url_for('feedback') }}" class="form-grid">
+          <div class="form-group">
+            <label for="name">Your Name (Optional — leave blank to stay Anonymous)</label>
+            <input type="text" id="name" name="name" class="input" placeholder="e.g., Ananya or Anonymous">
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address (Optional)</label>
+            <input type="email" id="email" name="email" class="input" placeholder="Only if you would like a reply">
+          </div>
+
+          <div class="form-group">
+            <label for="category">Topic</label>
+            <select id="category" name="category" class="select">
+              <option value="General Feedback">General Feedback</option>
+              <option value="Suggest a Verified Helpline">Suggest a Verified Helpline</option>
+              <option value="Report Outdated Info">Report Outdated Info</option>
+              <option value="Website Experience">Website Experience</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="rating">How helpful was MindCare today?</label>
+            <select id="rating" name="rating" class="select">
+              <option value="5">5 - Very Helpful</option>
+              <option value="4">4 - Helpful</option>
+              <option value="3">3 - Okay</option>
+              <option value="2">2 - Needs Improvement</option>
+              <option value="1">1 - Poor</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="message">Message *</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="4"
+              class="textarea"
+              required
+              minlength="5"
+              placeholder="Write your suggestion or feedback here (please avoid sharing sensitive personal medical history)..."
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn btn--primary">Submit Feedback</button>
+        </form>
+      </article>
+
+      <aside class="card card--sage">
+        <span class="badge badge--sage">Privacy &amp; Safety</span>
+        <h3>Your Privacy Comes First</h3>
+        <p>
+          MindCare collects only what you choose to type. You never need to provide your name, phone number, or email to share feedback.
+        </p>
+        <div class="notice notice--safety">
+          <strong>Need Urgent Support?</strong> This feedback inbox is reviewed periodically and is <strong>not monitored 24/7 for crisis care</strong>. For immediate emotional support, call <strong>Tele-MANAS at <a href="tel:14416">14416</a></strong> or dial <strong>112</strong> in an emergency.
+        </div>
+        <div class="helpline-actions">
+          <a href="{{ url_for('helplines') }}" class="btn btn--primary btn--sm">Find Support Now</a>
+          <a href="{{ url_for('mood_space') }}" class="btn btn--secondary btn--sm">Open Mood Space</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
