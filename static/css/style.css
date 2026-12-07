@@ -22,6 +22,12 @@
   --pink-mid: #ebc6cf;
   --pink-accent: #a65468;
 
+  /* Emergency SOS Accents */
+  --sos-red: #d92d20;
+  --sos-red-dark: #b42318;
+  --sos-red-soft: #fef3f2;
+  --sos-red-border: #fecdca;
+
   /* Deep Contrast & Text */
   --plum-deep: #2d1936;
   --plum-mid: #472f54;
@@ -209,11 +215,12 @@ a:hover {
 
 .nav-links a {
   display: inline-block;
-  padding: 0.48rem 0.78rem;
+  padding: 0.44rem 0.68rem;
   border-radius: var(--radius-pill);
   color: var(--text-muted);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 600;
+  white-space: nowrap;
   transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease);
 }
 
@@ -223,11 +230,26 @@ a:hover {
   color: var(--plum-deep);
 }
 
+.nav-links a.nav-sos {
+  background: var(--sos-red-soft);
+  color: var(--sos-red-dark);
+  border: 1px solid var(--sos-red-border);
+  font-weight: 800;
+  margin-left: 0.25rem;
+}
+
+.nav-links a.nav-sos:hover,
+.nav-links a.nav-sos.active {
+  background: var(--sos-red);
+  border-color: var(--sos-red);
+  color: #ffffff;
+}
+
 .nav-links a.nav-pill {
   background: var(--plum-deep);
   color: #ffffff;
-  margin-left: 0.35rem;
-  padding: 0.5rem 1rem;
+  margin-left: 0.25rem;
+  padding: 0.48rem 0.95rem;
 }
 
 .nav-links a.nav-pill:hover {
@@ -1017,7 +1039,7 @@ th {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1040px) {
   .nav-toggle {
     display: inline-flex;
   }
@@ -1045,7 +1067,8 @@ th {
     padding: 0.65rem 1rem;
   }
 
-  .nav-links a.nav-pill {
+  .nav-links a.nav-pill,
+  .nav-links a.nav-sos {
     margin-left: 0;
     text-align: center;
   }
@@ -1057,5 +1080,524 @@ th {
   .grid--4,
   .footer-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Emergency SOS Calling System
+   ========================================================================== */
+
+.btn--sos-call {
+  background: linear-gradient(135deg, var(--sos-red), var(--sos-red-dark));
+  color: #ffffff;
+  border-color: transparent;
+  min-height: 46px;
+  box-shadow: 0 10px 22px rgba(217, 45, 32, 0.24);
+}
+
+.btn--sos-call:hover {
+  background: linear-gradient(135deg, #e13b2e, #9f1f16);
+  color: #ffffff;
+}
+
+.btn--sos-call.btn--sm {
+  min-height: 42px;
+  padding: 0.55rem 1.05rem;
+}
+
+/* Floating SOS Dock (Accessible across all pages) */
+.sos-float-dock {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
+.sos-dock-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: rgba(45, 25, 54, 0.92);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 20px rgba(45, 25, 54, 0.22);
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.sos-dock-link:hover {
+  background: var(--plum-mid);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.sos-fab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 122px;
+  min-height: 64px;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(145deg, #e5392c, var(--sos-red-dark));
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 14px 32px rgba(180, 35, 24, 0.42), 0 0 0 4px rgba(217, 45, 32, 0.18);
+  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sos-fab:hover {
+  color: #ffffff;
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 18px 38px rgba(180, 35, 24, 0.52), 0 0 0 6px rgba(217, 45, 32, 0.24);
+}
+
+.sos-fab:focus-visible,
+.sos-hero-btn:focus-visible,
+.btn--sos-call:focus-visible {
+  outline: 3px solid var(--plum-deep);
+  outline-offset: 3px;
+}
+
+.sos-fab__pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 2px solid rgba(217, 45, 32, 0.55);
+  animation: sosPulse 2.2s infinite ease-out;
+  pointer-events: none;
+}
+
+@keyframes sosPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  75%, 100% {
+    transform: scale(1.14, 1.24);
+    opacity: 0;
+  }
+}
+
+.sos-fab__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+
+.sos-fab__label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.08;
+}
+
+.sos-fab__label strong {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.sos-fab__label small {
+  font-size: 0.76rem;
+  font-weight: 700;
+  opacity: 0.94;
+}
+
+/* Inline SOS Banner on Helplines Page */
+.sos-inline-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.05rem 1.35rem;
+  margin-bottom: 1.5rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--sos-red-soft), #fffaf8);
+  border: 1px solid var(--sos-red-border);
+  color: var(--plum-deep);
+}
+
+.sos-inline-banner strong {
+  color: var(--sos-red-dark);
+  margin-right: 0.35rem;
+}
+
+.sos-inline-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Emergency SOS Dedicated Page */
+.sos-page-header {
+  background: linear-gradient(135deg, rgba(254, 243, 242, 0.9), rgba(252, 249, 244, 0.95), rgba(237, 232, 248, 0.55));
+}
+
+.sos-eyebrow {
+  background: var(--sos-red-soft);
+  color: var(--sos-red-dark);
+  border: 1px solid var(--sos-red-border);
+}
+
+.sos-hero {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.sos-privacy-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sos-hero__action-card {
+  background: var(--ivory-card);
+  border: 1px solid var(--sos-red-border);
+  border-radius: var(--radius-lg);
+  padding: 1.65rem;
+  box-shadow: var(--shadow-md);
+  display: grid;
+  gap: 0.9rem;
+}
+
+.sos-hero__card-label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sos-red-dark);
+}
+
+.sos-hero-btn {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.15rem 1.35rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, #e5392c, var(--sos-red-dark));
+  color: #ffffff;
+  box-shadow: 0 14px 28px rgba(180, 35, 24, 0.32);
+  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.sos-hero-btn:hover {
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px rgba(180, 35, 24, 0.42);
+}
+
+.sos-hero-btn__icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.2);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.sos-hero-btn__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.sos-hero-btn__text strong {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.sos-hero-btn__text small {
+  font-size: 0.84rem;
+  opacity: 0.92;
+}
+
+.sos-hero__hint {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+/* Priority Emergency Contacts List */
+.sos-priority-list {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.sos-priority-card {
+  padding: 1.5rem 1.75rem;
+  border-left: 5px solid var(--lavender-accent);
+}
+
+.sos-priority-card--critical {
+  border-left-color: var(--sos-red);
+  background: linear-gradient(160deg, #fffdfd, var(--sos-red-soft));
+}
+
+.sos-priority-card--high {
+  border-left-color: #d9534f;
+  background: linear-gradient(160deg, #fffdfd, #fdf4f3);
+}
+
+.sos-priority-card--medium {
+  border-left-color: var(--pink-accent);
+  background: linear-gradient(160deg, var(--ivory-card), var(--pink-soft));
+}
+
+.sos-priority-card--support {
+  border-left-color: var(--sage-accent);
+  background: linear-gradient(160deg, var(--ivory-card), var(--sage-soft));
+}
+
+.sos-priority-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sos-priority-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.32rem 0.9rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.sos-priority-badge--critical {
+  background: var(--sos-red);
+  color: #ffffff;
+}
+
+.sos-priority-badge--high {
+  background: #fde2df;
+  color: #9f1f16;
+}
+
+.sos-priority-badge--medium {
+  background: var(--pink-soft);
+  color: var(--pink-accent);
+}
+
+.sos-priority-badge--support {
+  background: var(--sage-soft);
+  color: var(--sage-accent);
+}
+
+.sos-priority-badge--custom-1 {
+  background: var(--sos-red);
+  color: #ffffff;
+}
+
+.sos-priority-badge--custom-2 {
+  background: var(--pink-soft);
+  color: var(--pink-accent);
+}
+
+.sos-priority-badge--custom-3 {
+  background: var(--lavender-soft);
+  color: var(--plum-deep);
+}
+
+.sos-priority-badge--custom-4 {
+  background: var(--sage-soft);
+  color: var(--sage-accent);
+}
+
+.sos-priority-card__body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.sos-priority-meta {
+  margin-top: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--plum-mid);
+}
+
+.sos-priority-card__dial {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.sos-dial-number {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.95rem;
+  font-weight: 700;
+  color: var(--plum-deep);
+  line-height: 1;
+}
+
+.sos-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Custom Emergency Contacts Section */
+.sos-custom-section {
+  background: rgba(245, 239, 230, 0.55);
+  border-top: 1px solid var(--border-soft);
+}
+
+.sos-field-help {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+
+.sos-form-feedback {
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-height: 1.35rem;
+}
+
+.sos-form-feedback--error {
+  color: var(--sos-red-dark);
+}
+
+.sos-form-feedback--success {
+  color: var(--sage-accent);
+}
+
+.sos-saved-wrap {
+  display: grid;
+  gap: 1rem;
+}
+
+.sos-saved-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sos-saved-header h3 {
+  margin: 0;
+}
+
+.sos-custom-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.sos-custom-card {
+  padding: 1.35rem 1.5rem;
+}
+
+.sos-custom-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sos-custom-card__body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.sos-custom-card__body h4 {
+  margin: 0 0 0.2rem;
+  font-size: 1.2rem;
+}
+
+.sos-custom-phone {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--lavender-accent);
+}
+
+.sos-custom-note {
+  font-size: 0.88rem;
+  margin-top: 0.25rem;
+}
+
+.sos-empty-state {
+  text-align: center;
+  background: var(--ivory-card);
+  border-style: dashed;
+}
+
+.site-footer {
+  padding-bottom: 5.5rem;
+}
+
+@media (max-width: 900px) {
+  .sos-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .sos-priority-card__body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sos-priority-card__dial {
+    align-items: flex-start;
+    border-top: 1px dashed var(--border-soft);
+    padding-top: 0.85rem;
+  }
+}
+
+@media (max-width: 680px) {
+  .sos-float-dock {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .sos-fab {
+    min-width: 110px;
+    min-height: 58px;
+    padding: 0.65rem 1rem;
+  }
+
+  .sos-card-actions {
+    width: 100%;
+  }
+
+  .sos-card-actions .btn--sos-call {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sos-fab__pulse {
+    animation: none;
   }
 }

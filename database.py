@@ -22,6 +22,66 @@ RESOURCE_MODULES = [
     "Student Corner",
 ]
 
+PRIORITY_EMERGENCY_CONTACTS = [
+    {
+        "priority": 1,
+        "priority_label": "Priority 1 • Critical",
+        "urgency": "critical",
+        "number": "112",
+        "name": "National Emergency",
+        "service_tag": "ERSS India",
+        "hours": "24/7 • Toll-Free",
+        "description": "Unified single national emergency number for immediate police, fire, ambulance, and crisis dispatch anywhere in India.",
+    },
+    {
+        "priority": 2,
+        "priority_label": "Priority 2 • Medical",
+        "urgency": "high",
+        "number": "108",
+        "name": "Ambulance",
+        "service_tag": "Medical Response",
+        "hours": "24/7 • Toll-Free",
+        "description": "Rapid 24/7 emergency medical response and ambulance dispatch for accidents, acute illness, and urgent hospital transport.",
+    },
+    {
+        "priority": 3,
+        "priority_label": "Priority 3 • Safety",
+        "urgency": "high",
+        "number": "181",
+        "name": "Women Helpline",
+        "service_tag": "Women Safety",
+        "hours": "24/7 • Toll-Free",
+        "description": "Dedicated 24-hour helpline offering immediate crisis intervention, safety assistance, and support for women in distress.",
+    },
+    {
+        "priority": 4,
+        "priority_label": "Priority 4 • Youth Protection",
+        "urgency": "medium",
+        "number": "1098",
+        "name": "Child Helpline",
+        "service_tag": "Childline India",
+        "hours": "24/7 • Toll-Free",
+        "description": "National 24/7 emergency outreach line for children and adolescents under 18 needing urgent care, rescue, or protection.",
+    },
+    {
+        "priority": 5,
+        "priority_label": "Priority 5 • Mental Health",
+        "urgency": "support",
+        "number": "14416",
+        "name": "Tele-MANAS Mental Health Support",
+        "service_tag": "MoHFW & NIMHANS",
+        "hours": "24/7 • Toll-Free",
+        "description": "Free, confidential round-the-clock tele-mental health counseling in 20+ Indian languages by the Ministry of Health & Family Welfare.",
+    },
+]
+
+CUSTOM_CONTACT_PRIORITIES = {
+    1: "Priority 1 — Critical (Call First)",
+    2: "Priority 2 — High",
+    3: "Priority 3 — Medium",
+    4: "Priority 4 — Standard",
+}
+
 
 def get_db_connection(db_path: Path | None = None) -> sqlite3.Connection:
     """Return a SQLite connection configured with Row factory and foreign keys."""
@@ -85,6 +145,22 @@ def init_db(
                 username TEXT UNIQUE NOT NULL,
                 password_hash TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS custom_emergency_contacts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                owner_key TEXT NOT NULL,
+                name TEXT NOT NULL,
+                relationship TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                dial_number TEXT NOT NULL,
+                priority INTEGER NOT NULL DEFAULT 1 CHECK(priority BETWEEN 1 AND 5),
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_custom_sos_owner_priority
+                ON custom_emergency_contacts (owner_key, priority, id);
             """
         )
 

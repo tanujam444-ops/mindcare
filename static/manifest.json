@@ -1,0 +1,56 @@
+{
+  "id": "/",
+  "name": "MindCare — Mental Wellness & Emergency SOS",
+  "short_name": "MindCare",
+  "description": "Gentle mental wellness platform, verified Indian helplines, and one-tap Emergency SOS calling.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fcf9f4",
+  "theme_color": "#2d1936",
+  "categories": ["health", "medical", "lifestyle"],
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Emergency SOS (112)",
+      "short_name": "SOS",
+      "description": "Open Emergency SOS contacts and call 112",
+      "url": "/emergency-sos",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Find Helplines",
+      "short_name": "Helplines",
+      "description": "Browse verified 24/7 mental health helplines",
+      "url": "/helplines",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Breathe With Me",
+      "short_name": "Breathe",
+      "description": "Start a guided calming breath session",
+      "url": "/breathe",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

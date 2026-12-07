@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import create_app
+from app import create_app, validate_phone_number
 
 
 class MindCareAppTests(unittest.TestCase):
@@ -145,6 +145,144 @@ class MindCareAppTests(unittest.TestCase):
 
         awareness = self.client.get("/awareness")
         self.assertIn(b"Sleep Hygiene Guide", awareness.data)
+
+    def test_sos_floating_button_and_priority_contacts(self):
+        for route in ["/", "/helplines", "/mood-space", "/breathe", "/emergency-sos", "/sos"]:
+            resp = self.client.get(route)
+            self.assertEqual(resp.status_code, 200)
+            self.assertIn(b'id="sosFloatingBtn"', resp.data)
+            self.assertIn(b'href="tel:112"', resp.data)
+
+        sos_html = self.client.get("/emergency-sos").data.decode("utf-8")
+        # Verify exact priority order 112 -> 108 -> 181 -> 1098 -> 14416
+        positions = [
+            sos_html.index("National Emergency"),
+            sos_html.index("Ambulance"),
+            sos_html.index("Women Helpline"),
+            sos_html.index("Child Helpline"),
+            sos_html.index("Tele-MANAS Mental Health Support"),
+        ]
+        self.assertEqual(positions, sorted(positions))
+        for num in ["tel:112", "tel:108", "tel:181", "tel:1098", "tel:14416"]:
+            self.assertIn(num, sos_html)
+
+    def test_phone_number_validation(self):
+        self.assertEqual(validate_phone_number("+91 98765 43210")[:2], (True, "+919876543210"))
+        self.assertEqual(validate_phone_number("080-22334455")[:2], (True, "08022334455"))
+        self.assertEqual(validate_phone_number("112", allow_short_code=True)[:2], (True, "112"))
+
+        for bad in ["", "abc1234", "123", "0000000000", "1234567890123456", "98765+43210"]:
+            ok, _, _ = validate_phone_number(bad)
+            self.assertFalse(ok, f"Expected invalid phone to fail: {bad}")
+
+    def test_custom_emergency_contacts_crud_and_privacy(self):
+        # Reject invalid phone number
+        bad = self.client.post(
+            "/api/sos/contacts",
+            json={"name": "Amma", "relationship": "Parent", "phone": "123", "priority": 1},
+        )
+        self.assertEqual(bad.status_code, 400)
+
+        # Add lower-priority contact first, then higher-priority contact
+        add_low = self.client.post(
+            "/api/sos/contacts",
+            json={
+                "name": "Campus Mentor",
+                "relationship": "Mentor",
+                "phone": "080-22334455",
+                "priority": 3,
+                "notes": "College counseling desk",
+            },
+        )
+        self.assertEqual(add_low.status_code, 201)
+
+        add_high = self.client.post(
+            "/api/sos/contacts",
+            json={
+                "name": "Amma",
+                "relationship": "Parent",
+                "phone": "+91 98765 43210",
+                "priority": 1,
+                "notes": "Call first",
+            },
+        )
+        self.assertEqual(add_high.status_code, 201)
+        contacts = add_high.get_json()["custom_contacts"]
+        self.assertEqual(len(contacts), 2)
+        self.assertEqual([c["name"] for c in contacts], ["Amma", "Campus Mentor"])
+        self.assertEqual(contacts[0]["dial_number"], "+919876543210")
+
+        # Edit contact details and priority
+        mentor_id = contacts[1]["id"]
+        edit_resp = self.client.put(
+            f"/api/sos/contacts/{mentor_id}",
+            json={
+                "name": "Dr. Rao",
+                "relationship": "Doctor",
+                "phone": "+91 99001 12233",
+                "priority": 1,
+                "notes": "Family physician",
+            },
+        )
+        self.assertEqual(edit_resp.status_code, 200)
+        self.assertEqual(edit_resp.get_json()["contact"]["name"], "Dr. Rao")
+
+        # Another anonymous browser session must not see these private contacts
+        other_client = self.app.test_client()
+        other_get = other_client.get("/api/sos/contacts")
+        self.assertEqual(other_get.status_code, 200)
+        self.assertEqual(len(other_get.get_json()["custom_contacts"]), 0)
+
+        # Delete contact
+        del_resp = self.client.delete(f"/api/sos/contacts/{mentor_id}")
+        self.assertEqual(del_resp.status_code, 200)
+        self.assertEqual(len(del_resp.get_json()["custom_contacts"]), 1)
+
+        # HTML form fallback add + delete works cleanly
+        html_add = self.client.post(
+            "/emergency-sos/contacts/add",
+            data={
+                "name": "Sister Priya",
+                "relationship": "Family",
+                "phone": "9845012345",
+                "priority": "2",
+                "notes": "Backup contact",
+            },
+            follow_redirects=True,
+        )
+        self.assertEqual(html_add.status_code, 200)
+        self.assertIn(b"Sister Priya", html_add.data)
+
+    def test_pwa_manifest_service_worker_and_offline_page(self):
+        home = self.client.get("/")
+        self.assertIn(b'rel="manifest"', home.data)
+        self.assertIn(b"apple-touch-icon", home.data)
+
+        for manifest_path in ["/manifest.json", "/manifest.webmanifest"]:
+            with self.client.get(manifest_path) as m_resp:
+                self.assertEqual(m_resp.status_code, 200)
+                manifest = m_resp.get_json()
+                self.assertEqual(manifest["short_name"], "MindCare")
+                self.assertEqual(manifest["display"], "standalone")
+                self.assertGreaterEqual(len(manifest["icons"]), 3)
+
+        with self.client.get("/sw.js") as sw_resp:
+            self.assertEqual(sw_resp.status_code, 200)
+            self.assertEqual(sw_resp.headers.get("Service-Worker-Allowed"), "/")
+            self.assertIn(b"mindcare-pwa-v1", sw_resp.data)
+
+        offline_resp = self.client.get("/offline")
+        self.assertEqual(offline_resp.status_code, 200)
+        self.assertIn(b"tel:112", offline_resp.data)
+
+        for icon_path in [
+            "/static/icons/icon-192.png",
+            "/static/icons/icon-512.png",
+            "/static/icons/icon-maskable-512.png",
+            "/static/icons/apple-touch-icon.png",
+        ]:
+            with self.client.get(icon_path) as icon_resp:
+                self.assertEqual(icon_resp.status_code, 200)
 
 
 if __name__ == "__main__":

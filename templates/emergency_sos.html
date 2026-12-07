@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}Emergency SOS Support — Immediate Help | MindCare{% endblock %}
+
+{% block content %}
+<section class="page-header sos-page-header">
+  <div class="container">
+    <div class="sos-hero">
+      <div class="sos-hero__copy">
+        <span class="eyebrow sos-eyebrow">24/7 Immediate Crisis &amp; Emergency Support</span>
+        <h1>Emergency SOS Support</h1>
+        <p class="lead">
+          Fast, one-tap emergency dialling for India. Clicking any call button opens your phone dialler directly so you can confirm the call immediately—no extra popups, no auto-dialling multiple numbers, and no location tracking.
+        </p>
+        <div class="sos-privacy-pills">
+          <span class="badge badge--sage">Direct <code>tel:</code> Dialler</span>
+          <span class="badge">Zero Auto-Multi-Calling</span>
+          <span class="badge badge--pink">No Location Tracking</span>
+        </div>
+      </div>
+
+      <div class="sos-hero__action-card">
+        <div class="sos-hero__card-label">Immediate National Emergency (India)</div>
+        <a
+          href="tel:112"
+          id="sosPrimaryButton"
+          class="sos-hero-btn js-sos-call"
+          data-sos-number="112"
+          aria-label="SOS Call 112 National Emergency immediately"
+        >
+          <span class="sos-hero-btn__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </span>
+          <span class="sos-hero-btn__text">
+            <strong>SOS — CALL 112 NOW</strong>
+            <small>Opens phone dialler immediately &bull; Police, Fire &amp; Medical</small>
+          </span>
+        </a>
+        <p class="sos-hero__hint">
+          Works on Android &amp; iOS mobile browsers. Your phone asks you to confirm before placing the call.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Priority-Wise Indian Emergency Contacts -->
+<section class="section" aria-labelledby="priorityContactsHeading">
+  <div class="container">
+    <div class="section__header">
+      <div>
+        <span class="eyebrow">Priority-Ordered Directory</span>
+        <h2 id="priorityContactsHeading" class="section__title">Priority Emergency Contacts (India)</h2>
+        <p class="section__subtitle">
+          Listed in priority order from acute national emergency dispatch to 24/7 specialized care.
+        </p>
+      </div>
+      <a href="{{ url_for('helplines') }}" class="btn btn--secondary btn--sm">View Full Helpline Directory</a>
+    </div>
+
+    <div class="sos-priority-list" role="list">
+      {% for contact in priority_contacts %}
+        <article class="card sos-priority-card sos-priority-card--{{ contact.urgency }}" role="listitem">
+          <div class="sos-priority-card__top">
+            <span class="sos-priority-badge sos-priority-badge--{{ contact.urgency }}">
+              {{ contact.priority_label }}
+            </span>
+            <span class="badge">{{ contact.service_tag }}</span>
+          </div>
+
+          <div class="sos-priority-card__body">
+            <div>
+              <h3>{{ contact.name }}</h3>
+              <p>{{ contact.description }}</p>
+              <div class="sos-priority-meta">{{ contact.hours }}</div>
+            </div>
+
+            <div class="sos-priority-card__dial">
+              <div class="sos-dial-number">{{ contact.number }}</div>
+              <div class="sos-card-actions">
+                <a
+                  href="tel:{{ contact.number }}"
+                  class="btn btn--sos-call js-sos-call"
+                  data-sos-number="{{ contact.number }}"
+                  aria-label="Call {{ contact.name }} at {{ contact.number }}"
+                >
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                  Call Now
+                </a>
+                <button
+                  type="button"
+                  class="btn btn--secondary btn--sm copy-phone-btn"
+                  data-phone="{{ contact.number }}"
+                  aria-label="Copy {{ contact.number }}"
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Personal / Custom Emergency Contacts -->
+<section class="section sos-custom-section" aria-labelledby="customContactsHeading">
+  <div class="container">
+    <div class="section__header">
+      <div>
+        <span class="eyebrow">Trusted Personal Circle</span>
+        <h2 id="customContactsHeading" class="section__title">Your Custom Emergency Contacts</h2>
+        <p class="section__subtitle">
+          Save trusted family members, friends, campus mentors, or doctors in priority order for quick one-tap dialling.
+        </p>
+      </div>
+      <span class="badge {% if storage_mode == 'admin-sqlite' %}badge--sage{% endif %}">
+        {% if storage_mode == 'admin-sqlite' %}
+          Stored in SQLite (Signed in)
+        {% else %}
+          Stored Privately in SQLite (Your Session)
+        {% endif %}
+      </span>
+    </div>
+
+    <div class="grid grid--2 sos-custom-grid" style="align-items: start;">
+      <!-- Add / Edit Form -->
+      <article class="card sos-form-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <h3 id="customContactFormTitle">Add Emergency Contact</h3>
+          <button type="button" id="cancelEditContactBtn" class="btn btn--secondary btn--sm" style="display: none;">
+            Cancel Edit
+          </button>
+        </div>
+
+        <form
+          id="customContactForm"
+          method="post"
+          action="{{ url_for('sos_add_contact') }}"
+          class="form-grid"
+          novalidate
+        >
+          <input type="hidden" id="contactEditId" name="contact_id" value="">
+
+          <div class="form-group">
+            <label for="contactName">Contact Name *</label>
+            <input
+              type="text"
+              id="contactName"
+              name="name"
+              class="input"
+              required
+              minlength="2"
+              maxlength="80"
+              placeholder="e.g., Amma, Dr. Ananya, Hostel Warden"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="contactRelationship">Relationship / Role *</label>
+            <input
+              type="text"
+              id="contactRelationship"
+              name="relationship"
+              class="input"
+              required
+              minlength="2"
+              maxlength="40"
+              placeholder="e.g., Parent, Friend, Doctor, Counselor"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="contactPhone">Phone Number *</label>
+            <input
+              type="tel"
+              id="contactPhone"
+              name="phone"
+              class="input"
+              required
+              inputmode="tel"
+              placeholder="e.g., +91 98765 43210 or 080-22334455"
+            >
+            <small class="sos-field-help">
+              Enter a valid 7–15 digit number (digits, optional +, spaces, or hyphens).
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="contactPriority">Priority Level *</label>
+            <select id="contactPriority" name="priority" class="select" required>
+              {% for val, label in priority_choices.items() %}
+                <option value="{{ val }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="contactNotes">Short Note (Optional)</label>
+            <input
+              type="text"
+              id="contactNotes"
+              name="notes"
+              class="input"
+              maxlength="160"
+              placeholder="e.g., Call first after 9 PM, campus clinic extension"
+            >
+          </div>
+
+          <div id="customContactFeedback" class="sos-form-feedback" role="status" aria-live="polite"></div>
+
+          <div class="helpline-actions">
+            <button type="submit" id="saveContactBtn" class="btn btn--primary">
+              Save Emergency Contact
+            </button>
+          </div>
+        </form>
+      </article>
+
+      <!-- Saved Custom Contacts List -->
+      <div class="sos-saved-wrap">
+        <div class="sos-saved-header">
+          <h3>Saved Contacts (<span id="customContactsCount">{{ custom_contacts|length }}</span>)</h3>
+          <small style="color: var(--text-muted);">Ordered by Priority (1 = Highest)</small>
+        </div>
+
+        <div id="customContactsList" class="sos-custom-list">
+          {% if custom_contacts %}
+            {% for c in custom_contacts %}
+              <article class="card sos-custom-card" data-contact-id="{{ c.id }}">
+                <div class="sos-custom-card__head">
+                  <span class="sos-priority-badge sos-priority-badge--custom-{{ c.priority }}">
+                    {{ c.priority_label }}
+                  </span>
+                  <span class="badge">{{ c.relationship }}</span>
+                </div>
+
+                <div class="sos-custom-card__body">
+                  <div>
+                    <h4>{{ c.name }}</h4>
+                    <div class="sos-custom-phone">{{ c.phone }}</div>
+                    {% if c.notes %}
+                      <p class="sos-custom-note">{{ c.notes }}</p>
+                    {% endif %}
+                  </div>
+
+                  <div class="sos-card-actions">
+                    <a
+                      href="tel:{{ c.dial_number }}"
+                      class="btn btn--sos-call btn--sm js-sos-call"
+                      data-sos-number="{{ c.dial_number }}"
+                      aria-label="Call {{ c.name }} at {{ c.phone }}"
+                    >
+                      Call Now
+                    </a>
+                    <button
+                      type="button"
+                      class="btn btn--secondary btn--sm js-edit-contact"
+                      data-id="{{ c.id }}"
+                      data-name="{{ c.name }}"
+                      data-relationship="{{ c.relationship }}"
+                      data-phone="{{ c.phone }}"
+                      data-priority="{{ c.priority }}"
+                      data-notes="{{ c.notes }}"
+                    >
+                      Edit
+                    </button>
+                    <form
+                      method="post"
+                      action="{{ url_for('sos_delete_contact', contact_id=c.id) }}"
+                      class="js-delete-contact-form"
+                      data-id="{{ c.id }}"
+                      data-name="{{ c.name }}"
+                      style="display: inline;"
+                    >
+                      <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+                    </form>
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          {% else %}
+            <article class="card sos-empty-state" id="customContactsEmpty">
+              <h3>No personal contacts added yet</h3>
+              <p>
+                Add a trusted family member, close friend, mentor, or doctor using the form so their number is one tap away when you need support.
+              </p>
+            </article>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="notice notice--safety" style="margin-top: 2rem;">
+      <strong>Safety &amp; Privacy Notice:</strong> MindCare never places automatic background calls, never dials multiple numbers simultaneously, and never reads or shares your GPS location. Every call opens your device's native dialler for your explicit confirmation.
+    </div>
+  </div>
+</section>
+{% endblock %}

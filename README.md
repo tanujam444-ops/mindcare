@@ -11,7 +11,8 @@ A full-stack community web application built with **HTML, CSS, JavaScript, Pytho
 6. **Student Corner** (`/student-corner`) – Exam/campus wellness guides, student helplines, and a 25/5 Pomodoro focus timer.
 7. **Contact & Feedback** (`/feedback`) – Privacy-friendly feedback form stored in SQLite.
 8. **Admin Module** (`/admin/login`, `/admin`) – Protected dashboard to add, edit, and delete helplines and educational resources, and review feedback.
-9. **SQLite Database** (`mindcare.db`) – Automatically created and seeded with verified Indian mental health helplines on first startup.
+9. **Emergency SOS Calling System** (`/emergency-sos`, `/sos`) – Global floating red SOS button (`tel:112` direct dialler), priority-ordered Indian emergency numbers (`112`, `108`, `181`, `1098`, `14416`), and personal custom emergency contacts stored in SQLite with phone validation.
+10. **SQLite Database** (`mindcare.db`) – Automatically created and seeded with verified Indian mental health helplines on first startup.
 
 ## Folder Structure
 ```text
@@ -19,16 +20,23 @@ mindcare/
 ├── app.py
 ├── database.py
 ├── requirements.txt
+├── render.yaml
+├── Procfile
 ├── mindcare.db          # Auto-created on first run
 ├── static/
 │   ├── css/style.css
-│   └── js/main.js
+│   └── js/
+│       ├── main.js
+│       └── sos.js
 ├── templates/
 │   ├── base.html
 │   ├── index.html
 │   ├── helplines.html
+│   ├── emergency_sos.html
 │   ├── awareness.html
-│   ├── self_care.html
+│   ├── quiet_corner.html
+│   ├── mood_space.html
+│   ├── breathe.html
 │   ├── stigma.html
 │   ├── student_corner.html
 │   ├── feedback.html
@@ -55,7 +63,19 @@ mindcare/
 ### Default Demo Admin Credentials
 - **Username:** `admin`
 - **Password:** `mindcare123`
-(You can override these using `MINDCARE_ADMIN_USER`, `MINDCARE_ADMIN_PASS`, and `MINDCARE_SECRET_KEY` environment variables.)
+(You can override these using `MINDCARE_ADMIN_USER`, `MINDCARE_ADMIN_PASS`, `MINDCARE_SECRET_KEY`, and optional `MINDCARE_DB_PATH` environment variables.)
+
+## Deploy on Render
+
+1. Push your updated `mindcare` repository to GitHub.
+2. In the [Render Dashboard](https://dashboard.render.com), choose **New + -> Blueprint** (or **Web Service**) and connect your GitHub repository.
+3. Render automatically detects `render.yaml` (`buildCommand: pip install -r requirements.txt`, `startCommand: gunicorn app:app`).
+4. Set environment variables in Render if creating a manual Web Service:
+   - `MINDCARE_SECRET_KEY`: Random secure secret string
+   - `MINDCARE_ADMIN_USER`: `admin`
+   - `MINDCARE_ADMIN_PASS`: Strong admin password
+   - Optional: attach a Persistent Disk (e.g., `/var/data`) and set `MINDCARE_DB_PATH=/var/data/mindcare.db` so SQLite data persists across redeploys.
+5. Deploy and verify `/`, `/helplines`, and `/emergency-sos` over HTTPS (mobile browsers require HTTPS or localhost for full PWA/clipboard features alongside `tel:` dialling).
 
 ## Run Automated Tests
 ```powershell

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Offline Emergency Support | MindCare{% endblock %}
+
+{% block content %}
+<section class="page-header sos-page-header">
+  <div class="container">
+    <span class="eyebrow sos-eyebrow">Offline Mode &bull; Emergency Calls Still Work</span>
+    <h1>You Are Offline</h1>
+    <p class="lead">
+      Your internet connection is unavailable, but emergency phone calls still work directly through your mobile network.
+    </p>
+    <div style="margin-top: 1.25rem;">
+      <a href="tel:112" class="btn btn--sos-call js-sos-call" data-sos-number="112">
+        SOS — Call 112 Now
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section__title" style="margin-bottom: 1.25rem;">Priority Emergency Numbers (India)</h2>
+    <div class="sos-priority-list">
+      {% for contact in priority_contacts %}
+        <article class="card sos-priority-card sos-priority-card--{{ contact.urgency }}">
+          <div class="sos-priority-card__body">
+            <div>
+              <span class="sos-priority-badge sos-priority-badge--{{ contact.urgency }}">{{ contact.priority_label }}</span>
+              <h3 style="margin-top: 0.65rem;">{{ contact.name }} — {{ contact.number }}</h3>
+              <p>{{ contact.description }}</p>
+            </div>
+            <div class="sos-card-actions">
+              <a href="tel:{{ contact.number }}" class="btn btn--sos-call btn--sm js-sos-call" data-sos-number="{{ contact.number }}">
+                Call {{ contact.number }}
+              </a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

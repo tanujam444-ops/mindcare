@@ -1,8 +1,11 @@
 """MindCare - Mental Health Awareness and Helpline Directory Flask Application."""
 
+from datetime import timedelta
 from functools import wraps
 import os
 from pathlib import Path
+import re
+import secrets
 from flask import (
     Flask,
     flash,
@@ -11,14 +14,17 @@ from flask import (
     redirect,
     render_template,
     request,
+    send_from_directory,
     session,
     url_for,
 )
 from werkzeug.security import check_password_hash
 
 from database import (
+    CUSTOM_CONTACT_PRIORITIES,
     DATABASE_PATH,
     HELPLINE_CATEGORIES,
+    PRIORITY_EMERGENCY_CONTACTS,
     RESOURCE_MODULES,
     get_db_connection,
     init_db,
@@ -30,9 +36,12 @@ def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("MINDCARE_SECRET_KEY", "mindcare-dev-secret-key-change-me"),
-        DATABASE_PATH=DATABASE_PATH,
+        DATABASE_PATH=Path(os.environ.get("MINDCARE_DB_PATH", str(DATABASE_PATH))),
         ADMIN_USERNAME=os.environ.get("MINDCARE_ADMIN_USER", "admin"),
         ADMIN_PASSWORD=os.environ.get("MINDCARE_ADMIN_PASS", "mindcare123"),
+        PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
     )
 
     if test_config:
@@ -106,6 +115,41 @@ def create_app(test_config: dict | None = None) -> Flask:
         rows = db().execute(sql, params).fetchall()
         return [dict(row) for row in rows]
 
+    def _get_sos_owner_key(create: bool = False) -> str | None:
+        """Scope personal emergency contacts to the signed-in admin or browser session."""
+        if session.get("admin_logged_in"):
+            username = session.get("admin_username", "admin")
+            return f"admin:{username}"
+
+        owner_id = session.get("sos_owner_id")
+        if not owner_id and create:
+            owner_id = f"session:{secrets.token_hex(16)}"
+            session["sos_owner_id"] = owner_id
+            session.permanent = True
+        return owner_id
+
+    def _fetch_custom_contacts(owner_key: str | None) -> list[dict]:
+        """Return personal emergency contacts ordered by priority and creation order."""
+        if not owner_key:
+            return []
+        rows = db().execute(
+            """
+            SELECT id, name, relationship, phone, dial_number, priority, notes, created_at, updated_at
+            FROM custom_emergency_contacts
+            WHERE owner_key = ?
+            ORDER BY priority ASC, id ASC
+            """,
+            (owner_key,),
+        ).fetchall()
+        contacts = []
+        for row in rows:
+            item = dict(row)
+            item["priority_label"] = CUSTOM_CONTACT_PRIORITIES.get(
+                item["priority"], f"Priority {item['priority']}"
+            )
+            contacts.append(item)
+        return contacts
+
     @app.context_processor
     def inject_globals():
         """Make shared navigation and safety data available to every HTML template."""
@@ -113,6 +157,7 @@ def create_app(test_config: dict | None = None) -> Flask:
             "helpline_categories": HELPLINE_CATEGORIES,
             "resource_modules": RESOURCE_MODULES,
             "is_admin": bool(session.get("admin_logged_in")),
+            "sos_default_number": "112",
         }
 
     # -------------------- Public Pages --------------------
@@ -430,6 +475,228 @@ def create_app(test_config: dict | None = None) -> Flask:
         flash("Feedback entry deleted.", "success")
         return redirect(url_for("admin_dashboard"))
 
+    # -------------------- Emergency SOS & Custom Contacts --------------------
+
+    @app.route("/emergency-sos")
+    @app.route("/sos")
+    def emergency_sos():
+        owner_key = _get_sos_owner_key(create=False)
+        custom_contacts = _fetch_custom_contacts(owner_key)
+        return render_template(
+            "emergency_sos.html",
+            priority_contacts=PRIORITY_EMERGENCY_CONTACTS,
+            custom_contacts=custom_contacts,
+            priority_choices=CUSTOM_CONTACT_PRIORITIES,
+            storage_mode="admin-sqlite" if session.get("admin_logged_in") else "session-sqlite",
+        )
+
+    @app.route("/api/sos/contacts", methods=["GET", "POST"])
+    def api_sos_contacts():
+        if request.method == "GET":
+            owner_key = _get_sos_owner_key(create=False)
+            return jsonify(
+                {
+                    "priority_contacts": PRIORITY_EMERGENCY_CONTACTS,
+                    "custom_contacts": _fetch_custom_contacts(owner_key),
+                    "storage_mode": "admin-sqlite" if session.get("admin_logged_in") else "session-sqlite",
+                }
+            )
+
+        payload = request.get_json(silent=True)
+        if payload is None:
+            payload = request.form
+        clean, error = _extract_custom_contact_payload(payload)
+        if error:
+            return jsonify({"error": error}), 400
+
+        owner_key = _get_sos_owner_key(create=True)
+        conn = db()
+        cursor = conn.execute(
+            """
+            INSERT INTO custom_emergency_contacts (
+                owner_key, name, relationship, phone, dial_number, priority, notes
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                owner_key,
+                clean["name"],
+                clean["relationship"],
+                clean["phone"],
+                clean["dial_number"],
+                clean["priority"],
+                clean["notes"],
+            ),
+        )
+        conn.commit()
+        contacts = _fetch_custom_contacts(owner_key)
+        created = next((c for c in contacts if c["id"] == cursor.lastrowid), None)
+        return jsonify({"contact": created, "custom_contacts": contacts}), 201
+
+    @app.route("/api/sos/contacts/<int:contact_id>", methods=["PUT", "DELETE"])
+    def api_sos_contact_detail(contact_id: int):
+        owner_key = _get_sos_owner_key(create=False)
+        if not owner_key:
+            return jsonify({"error": "Contact not found."}), 404
+
+        conn = db()
+        existing = conn.execute(
+            "SELECT id FROM custom_emergency_contacts WHERE id = ? AND owner_key = ?",
+            (contact_id, owner_key),
+        ).fetchone()
+        if existing is None:
+            return jsonify({"error": "Contact not found."}), 404
+
+        if request.method == "DELETE":
+            conn.execute(
+                "DELETE FROM custom_emergency_contacts WHERE id = ? AND owner_key = ?",
+                (contact_id, owner_key),
+            )
+            conn.commit()
+            return jsonify({"deleted": True, "custom_contacts": _fetch_custom_contacts(owner_key)})
+
+        payload = request.get_json(silent=True) or {}
+        clean, error = _extract_custom_contact_payload(payload)
+        if error:
+            return jsonify({"error": error}), 400
+
+        conn.execute(
+            """
+            UPDATE custom_emergency_contacts
+            SET name = ?, relationship = ?, phone = ?, dial_number = ?,
+                priority = ?, notes = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND owner_key = ?
+            """,
+            (
+                clean["name"],
+                clean["relationship"],
+                clean["phone"],
+                clean["dial_number"],
+                clean["priority"],
+                clean["notes"],
+                contact_id,
+                owner_key,
+            ),
+        )
+        conn.commit()
+        contacts = _fetch_custom_contacts(owner_key)
+        updated = next((c for c in contacts if c["id"] == contact_id), None)
+        return jsonify({"contact": updated, "custom_contacts": contacts})
+
+    @app.route("/emergency-sos/contacts/add", methods=["POST"])
+    def sos_add_contact():
+        clean, error = _extract_custom_contact_payload(request.form)
+        if error:
+            flash(error, "error")
+            return redirect(url_for("emergency_sos"))
+
+        owner_key = _get_sos_owner_key(create=True)
+        conn = db()
+        conn.execute(
+            """
+            INSERT INTO custom_emergency_contacts (
+                owner_key, name, relationship, phone, dial_number, priority, notes
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                owner_key,
+                clean["name"],
+                clean["relationship"],
+                clean["phone"],
+                clean["dial_number"],
+                clean["priority"],
+                clean["notes"],
+            ),
+        )
+        conn.commit()
+        flash(f"Emergency contact '{clean['name']}' saved.", "success")
+        return redirect(url_for("emergency_sos"))
+
+    @app.route("/emergency-sos/contacts/<int:contact_id>/edit", methods=["POST"])
+    def sos_edit_contact(contact_id: int):
+        owner_key = _get_sos_owner_key(create=False)
+        if not owner_key:
+            flash("Contact not found.", "error")
+            return redirect(url_for("emergency_sos"))
+
+        clean, error = _extract_custom_contact_payload(request.form)
+        if error:
+            flash(error, "error")
+            return redirect(url_for("emergency_sos"))
+
+        conn = db()
+        cursor = conn.execute(
+            """
+            UPDATE custom_emergency_contacts
+            SET name = ?, relationship = ?, phone = ?, dial_number = ?,
+                priority = ?, notes = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND owner_key = ?
+            """,
+            (
+                clean["name"],
+                clean["relationship"],
+                clean["phone"],
+                clean["dial_number"],
+                clean["priority"],
+                clean["notes"],
+                contact_id,
+                owner_key,
+            ),
+        )
+        conn.commit()
+        if cursor.rowcount == 0:
+            flash("Contact not found.", "error")
+        else:
+            flash(f"Emergency contact '{clean['name']}' updated.", "success")
+        return redirect(url_for("emergency_sos"))
+
+    @app.route("/emergency-sos/contacts/<int:contact_id>/delete", methods=["POST"])
+    def sos_delete_contact(contact_id: int):
+        owner_key = _get_sos_owner_key(create=False)
+        if not owner_key:
+            flash("Contact not found.", "error")
+            return redirect(url_for("emergency_sos"))
+
+        conn = db()
+        cursor = conn.execute(
+            "DELETE FROM custom_emergency_contacts WHERE id = ? AND owner_key = ?",
+            (contact_id, owner_key),
+        )
+        conn.commit()
+        if cursor.rowcount == 0:
+            flash("Contact not found.", "error")
+        else:
+            flash("Emergency contact deleted.", "success")
+        return redirect(url_for("emergency_sos"))
+
+    # -------------------- PWA Manifest, Service Worker & Offline Page --------------------
+
+    @app.route("/manifest.json")
+    @app.route("/manifest.webmanifest")
+    def pwa_manifest():
+        return send_from_directory(
+            app.static_folder,
+            "manifest.json",
+            mimetype="application/manifest+json",
+        )
+
+    @app.route("/sw.js")
+    def pwa_service_worker():
+        response = send_from_directory(
+            app.static_folder,
+            "sw.js",
+            mimetype="application/javascript",
+        )
+        response.headers["Service-Worker-Allowed"] = "/"
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+    @app.route("/offline")
+    def pwa_offline():
+        return render_template(
+            "offline.html",
+            priority_contacts=PRIORITY_EMERGENCY_CONTACTS,
+        )
+
     return app
 
 
@@ -476,6 +743,74 @@ def _extract_resource_form(form) -> tuple | None:
     if any(not val for val in [title, module, category, summary, content]):
         return None
     return (title, module, category, summary, content, tips, source_note)
+
+
+def validate_phone_number(raw_phone: str, allow_short_code: bool = False) -> tuple[bool, str, str]:
+    """Validate and normalize a phone number for safe tel: dialling."""
+    cleaned = (raw_phone or "").strip()
+    if not cleaned:
+        return False, "", "Phone number is required."
+
+    if not re.fullmatch(r"\+?[\d\s\-()]+", cleaned):
+        return (
+            False,
+            "",
+            "Phone number may contain only digits, spaces, hyphens, parentheses, and an optional leading +.",
+        )
+
+    dial_number = re.sub(r"[\s\-()]", "", cleaned)
+    digits = dial_number.lstrip("+")
+    if not digits or len(set(digits)) == 1 and digits[0] == "0":
+        return False, "", "Please enter a valid non-zero phone number."
+
+    min_len = 3 if allow_short_code else 7
+    if not (min_len <= len(digits) <= 15):
+        return (
+            False,
+            "",
+            f"Phone number must contain between {min_len} and 15 digits.",
+        )
+
+    return True, dial_number, ""
+
+
+def _extract_custom_contact_payload(data) -> tuple[dict | None, str | None]:
+    """Validate and normalize custom emergency contact fields from form or JSON."""
+    name = str(data.get("name", "")).strip()
+    relationship = str(data.get("relationship", "")).strip() or "Trusted Contact"
+    phone = str(data.get("phone", "")).strip()
+    notes = str(data.get("notes", "")).strip()
+    priority_raw = str(data.get("priority", "1")).strip()
+
+    if len(name) < 2 or len(name) > 80:
+        return None, "Contact name must be between 2 and 80 characters."
+
+    if len(relationship) < 2 or len(relationship) > 40:
+        return None, "Relationship must be between 2 and 40 characters."
+
+    valid_phone, dial_number, phone_err = validate_phone_number(phone, allow_short_code=False)
+    if not valid_phone:
+        return None, phone_err
+
+    try:
+        priority = int(priority_raw)
+    except ValueError:
+        return None, "Priority must be a number between 1 and 4."
+
+    if priority not in CUSTOM_CONTACT_PRIORITIES:
+        return None, "Priority must be between 1 (Critical) and 4 (Standard)."
+
+    if len(notes) > 160:
+        notes = notes[:160]
+
+    return {
+        "name": name,
+        "relationship": relationship,
+        "phone": phone,
+        "dial_number": dial_number,
+        "priority": priority,
+        "notes": notes,
+    }, None
 
 
 app = create_app()
